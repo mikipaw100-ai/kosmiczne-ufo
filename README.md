@@ -41,7 +41,7 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 - `shadery/`: niebo, planety, osłona, płomienie
 - `modele/`: modele 3D zrobione w Blenderze
 - `dzwieki/`: dźwięki
-- `blender/`: pociski kosmitów i meteoryt do edycji w Blenderze
+- `blender/`: pociski kosmitów, meteoryt i statek-baza (jeszcze nie w grze) do edycji w Blenderze
 - `pobierz/`: gotowa gra na Windows i Linux
 - `instalator/`: skrypt instalatora na Windows (NSIS)
 
