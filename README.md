@@ -4,6 +4,13 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 
 ![Walka z kosmitami](zrzuty/walka.jpg)
 
+## Pobierz grę
+
+- **Windows:** [KosmiczneUFO_Instalator.exe](https://github.com/mikipaw100-ai/kosmiczne-ufo/raw/main/pobierz/KosmiczneUFO_Instalator.exe) (47 MB), pobierz i uruchom
+- **Linux:** [KosmiczneUFO_Linux.zip](https://github.com/mikipaw100-ai/kosmiczne-ufo/raw/main/pobierz/KosmiczneUFO_Linux.zip) (50 MB), rozpakuj i uruchom `KosmiczneUFO.x86_64`
+
+Instalator nie jest podpisany cyfrowo, więc Windows może pokazać ostrzeżenie o nieznanym wydawcy.
+
 ## Sterowanie
 
 | Co | Mysz i klawiatura | Pad Xbox |
@@ -28,6 +35,8 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 - `shadery/`: niebo, planety, osłona, płomienie
 - `modele/`: modele 3D zrobione w Blenderze
 - `dzwieki/`: dźwięki
+- `blender/`: pociski kosmitów do edycji w Blenderze
+- `pobierz/`: gotowa gra na Windows i Linux
 - `instalator/`: skrypt instalatora na Windows (NSIS)
 
 ![Kosmici z bliska](zrzuty/kosmici.jpg)
