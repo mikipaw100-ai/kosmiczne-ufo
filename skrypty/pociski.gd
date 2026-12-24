@@ -2,6 +2,9 @@ class_name Pociski
 extends Node3D
 ## Wszystkie lecące pociski naraz, rysowane jednym poleceniem na część (MultiMesh).
 
+## Wysyłany, gdy pocisk w coś trafi.
+signal trafil
+
 @export var model: PackedScene
 ## Świetlna smuga widoczna z daleka.
 @export var poswiata: ShaderMaterial
@@ -14,8 +17,8 @@ extends Node3D
 ## Powiększenie modelu, żeby strzały były czytelne z kamery za statkiem.
 @export var skala := 3.0
 @export var limit := 512
-## Kto może oberwać. Musi mieć funkcję sprawdz_trafienie(od, do, moc) -> bool.
-@export var cele: Node
+## W co mogą trafić. Każdy musi mieć funkcję sprawdz_trafienie(od, do, moc) -> bool.
+@export var cele: Array[Node] = []
 ## Ile osłony albo życia zabiera jedno trafienie.
 @export var moc := 1.0
 ## Obrót wokół osi lotu, radiany na sekundę.
@@ -81,7 +84,8 @@ func _process(dt: float) -> void:
 			continue
 		var skad := _pozycje[i]
 		_pozycje[i] += _predkosci[i] * dt
-		if cele and cele.sprawdz_trafienie(skad, _pozycje[i], moc):
+		if _w_cos_trafil(skad, _pozycje[i]):
+			trafil.emit()
 			_usun(i)
 			continue
 		var kierunek := _predkosci[i].normalized()
@@ -103,6 +107,13 @@ func _process(dt: float) -> void:
 		i += 1
 	for siatka in _siatki:
 		siatka.visible_instance_count = i
+
+
+func _w_cos_trafil(od: Vector3, do: Vector3) -> bool:
+	for cel in cele:
+		if cel.sprawdz_trafienie(od, do, moc):
+			return true
+	return false
 
 
 func _usun(i: int) -> void:

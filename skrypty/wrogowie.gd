@@ -16,6 +16,7 @@ const ZASIEG_POMOCY := 150.0
 @export var zadla: Pociski
 @export var plazmy: Pociski
 @export var iskry: Iskry
+@export var asteroidy: Asteroidy
 @export var scena_skutera: PackedScene
 @export var scena_slizgacza: PackedScene
 @export var scena_wybuchu: PackedScene
@@ -193,12 +194,13 @@ func zestrzel(wrog: Wrog) -> void:
 		fala_odparta.emit(fala)
 
 
-func wybuch(gdzie: Vector3, rozmiar: float, v: Vector3, ogien: Color, dym: Color) -> void:
+func wybuch(gdzie: Vector3, rozmiar: float, v: Vector3, ogien: Color, dym: Color, dzwiek: AudioStream = null) -> void:
 	var nowy: Wybuch = scena_wybuchu.instantiate()
 	nowy.rozmiar = rozmiar
 	nowy.predkosc = v
 	nowy.ogien = ogien
 	nowy.dym = dym
+	nowy.inny_dzwiek = dzwiek
 	add_child(nowy)
 	nowy.global_position = gdzie
 #endregion

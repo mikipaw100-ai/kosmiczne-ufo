@@ -4,11 +4,13 @@ extends Control
 @export var statek: Statek
 @export var kamera: Camera3D
 @export var wrogowie: Wrogowie
+@export var asteroidy: Asteroidy
 @export var obrazenia: ColorRect
 
 const TURKUS := Color(0.55, 1.0, 0.92)
 const LIMONKA := Color(0.62, 1.0, 0.25)
 const ALARM := Color(1.0, 0.33, 0.26)
+const OGIEN := Color(1.0, 0.62, 0.16)
 const TLO := Color(0.05, 0.05, 0.12, 0.75)
 const CZAS_LUKU := 1.1
 
@@ -32,6 +34,10 @@ func _ready() -> void:
 		_trafienie = 1.0
 		if zestrzelony:
 			_zestrzelenie = 1.0)
+	statek.pociski.trafil.connect(func() -> void: _trafienie = 1.0)
+	asteroidy.zmiotla_kosmite.connect(func() -> void:
+		if not wrogowie.lista.is_empty():
+			_pokaz("Meteoryt zmiótł kosmitę!", OGIEN))
 	statek.zniszczony.connect(func() -> void: _pokaz("Statek zniszczony!", ALARM))
 	statek.odrodzony.connect(func() -> void: _pokaz("Wracasz do walki!", TURKUS))
 	statek.trafiony.connect(func(skad: Vector3, moc: float) -> void:
@@ -72,6 +78,9 @@ func _draw() -> void:
 	_rysuj_oslone()
 	for wrog in wrogowie.lista:
 		_rysuj_znacznik(wrog)
+	for skala in asteroidy.lista:
+		if skala.grozba > 0.0:
+			_rysuj_ostrzezenie(skala)
 	var s := size / 2.0
 	if statek.zyje and _trafienie > 0.0:
 		var kolor := (ALARM if _zestrzelenie > 0.0 else Color.WHITE)
@@ -111,7 +120,6 @@ func _rysuj_znacznik(wrog: Wrog) -> void:
 	var p := _na_ekranie(wrog.global_position)
 	var ekran := Vector2(p.x, p.y)
 	var kolor := ALARM if wrog.strzela else LIMONKA
-	var srodek := size / 2.0
 	if p.z > 0.0 and Rect2(Vector2.ZERO, size).grow(-24.0).has_point(ekran):
 		var r := clampf(wrog.promien * size.y / 1.35 / p.z, 14.0, 160.0)
 		if r < 60.0:
@@ -126,13 +134,31 @@ func _rysuj_znacznik(wrog: Wrog) -> void:
 			draw_rect(pasek.grow(1.5), TLO)
 			draw_rect(Rect2(pasek.position, Vector2(44.0 * wrog.zycie / wrog.zycie_pelne, 5.0)), LIMONKA)
 		return
-	# Poza ekranem: strzałka na elipsie wokół środka pokazuje, w którą stronę się obrócić.
+	_strzalka(ekran, 15.0 if wrog.strzela else 11.0, kolor)
+
+
+## Skała leci prosto w gracza: zaciskający się pierścień, a poza ekranem migająca strzałka.
+func _rysuj_ostrzezenie(skala: Asteroida) -> void:
+	var p := _na_ekranie(skala.global_position)
+	var ekran := Vector2(p.x, p.y)
+	var kolor := OGIEN.lerp(ALARM, skala.grozba)
+	kolor.a = 0.65 + 0.35 * sin(_czas * lerpf(12.0, 30.0, skala.grozba))
+	if p.z > 0.0 and Rect2(Vector2.ZERO, size).grow(-24.0).has_point(ekran):
+		var r := clampf(skala.promien * size.y / 1.35 / p.z, 10.0, 220.0) * 1.35 + (1.0 - skala.grozba) * 34.0
+		for i in 4:
+			var od := i * PI / 2.0 + PI / 4.0 + _czas * 1.5
+			draw_arc(ekran, r, od - 0.45, od + 0.45, 12, kolor, 3.5, true)
+		_trojkat(ekran - Vector2(0.0, r + 16.0), Vector2.DOWN, 9.0, kolor)
+		return
+	_strzalka(ekran, 18.0, kolor)
+
+
+## Strzałka na elipsie wokół środka pokazuje, w którą stronę się obrócić.
+func _strzalka(ekran: Vector2, r: float, kolor: Color) -> void:
+	var srodek := size / 2.0
 	var kierunek := ekran - srodek
-	if p.z <= 0.0 and kierunek.length() < 1.0:
-		kierunek = Vector2.DOWN
-	kierunek = kierunek.normalized()
-	var miejsce := srodek + kierunek * Vector2(size.x * 0.40, size.y * 0.38)
-	_trojkat(miejsce, kierunek, 15.0 if wrog.strzela else 11.0, kolor)
+	kierunek = kierunek.normalized() if kierunek.length() > 1.0 else Vector2.DOWN
+	_trojkat(srodek + kierunek * Vector2(size.x * 0.40, size.y * 0.38), kierunek, r, kolor)
 
 
 func _trojkat(gdzie: Vector2, kierunek: Vector2, r: float, kolor: Color) -> void:

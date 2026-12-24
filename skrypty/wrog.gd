@@ -187,6 +187,10 @@ func _omijaj(gracz: Vector3) -> Vector3:
 	for inny in wrogowie.lista:
 		if inny != self:
 			suma += _odepchnij(inny.global_position, promien + inny.promien + 5.0)
+	# Zwykłe skały widać z daleka, więc je omija. Przed meteorytem nie zdąży.
+	for skala in wrogowie.asteroidy.lista:
+		if not skala.ognista and skala.cel != self:
+			suma += _odepchnij(skala.global_position, promien + skala.promien + 7.0)
 	return suma + _odepchnij(gracz, promien + 9.0) * 1.6
 
 

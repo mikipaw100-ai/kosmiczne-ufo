@@ -13,6 +13,8 @@ const CZAS := 1.9
 @export var odlamki: PackedScene
 
 var predkosc := Vector3.ZERO
+## Inny dźwięk niż zwykły wybuch, albo null.
+var inny_dzwiek: AudioStream
 
 var _wiek := 0.0
 var _kleby: MultiMesh
@@ -60,6 +62,8 @@ func _ready() -> void:
 	_blysk.rotation.z = randf() * TAU
 	_swiatlo.light_color = ogien
 	_swiatlo.omni_range = rozmiar * 7.0
+	if inny_dzwiek:
+		_dzwiek.stream = inny_dzwiek
 	_dzwiek.pitch_scale = clampf(1.35 - rozmiar * 0.055, 0.6, 1.2) * randf_range(0.94, 1.06)
 	_dzwiek.play()
 	_process(0.0)

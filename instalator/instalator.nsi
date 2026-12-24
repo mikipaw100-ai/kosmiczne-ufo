@@ -9,7 +9,7 @@ SetCompressor /SOLID lzma
 
 !define NAZWA "Kosmiczne UFO"
 !define PLIK "KosmiczneUFO.exe"
-!define WERSJA "0.2.0"
+!define WERSJA "0.3.0"
 !define REJESTR "Software\Microsoft\Windows\CurrentVersion\Uninstall\KosmiczneUFO"
 
 Name "${NAZWA}"

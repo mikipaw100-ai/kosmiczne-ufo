@@ -25,6 +25,10 @@
 [ext_resource type="AudioStream" path="res://dzwieki/trafienie.wav" id="23"]
 [ext_resource type="Script" path="res://skrypty/hud_walka.gd" id="24"]
 [ext_resource type="Shader" path="res://shadery/obrazenia.gdshader" id="25"]
+[ext_resource type="Script" path="res://skrypty/asteroidy.gd" id="26"]
+[ext_resource type="PackedScene" path="res://sceny/asteroida.tscn" id="27"]
+[ext_resource type="AudioStream" path="res://dzwieki/rozpad.wav" id="28"]
+[ext_resource type="AudioStream" path="res://dzwieki/uwaga.wav" id="29"]
 
 [sub_resource type="ShaderMaterial" id="m_niebo"]
 shader = ExtResource("7")
@@ -120,7 +124,7 @@ physics_interpolation_mode = 2
 script = ExtResource("3")
 model = ExtResource("4")
 poswiata = SubResource("m_poswiata")
-cele = NodePath("../Wrogowie")
+cele = [NodePath("../Wrogowie"), NodePath("../Asteroidy")]
 
 [node name="Zadla" type="Node3D" parent="." node_paths=PackedStringArray("cele")]
 physics_interpolation_mode = 2
@@ -132,7 +136,7 @@ predkosc = 62.0
 czas_zycia = 2.6
 skala = 3.4
 limit = 160
-cele = NodePath("../Statek")
+cele = [NodePath("../Statek"), NodePath("../Asteroidy")]
 moc = 5.0
 obrot = 9.0
 
@@ -146,7 +150,7 @@ predkosc = 44.0
 czas_zycia = 3.6
 skala = 6.0
 limit = 48
-cele = NodePath("../Statek")
+cele = [NodePath("../Statek"), NodePath("../Asteroidy")]
 moc = 15.0
 obrot = 4.0
 
@@ -156,7 +160,7 @@ material_override = SubResource("m_iskry")
 cast_shadow = 0
 script = ExtResource("13")
 
-[node name="Wrogowie" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "zadla", "plazmy", "iskry")]
+[node name="Wrogowie" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "zadla", "plazmy", "iskry", "asteroidy")]
 physics_interpolation_mode = 2
 script = ExtResource("12")
 statek = NodePath("../Statek")
@@ -164,11 +168,31 @@ kamera = NodePath("../Kamera")
 zadla = NodePath("../Zadla")
 plazmy = NodePath("../Plazmy")
 iskry = NodePath("../Iskry")
+asteroidy = NodePath("../Asteroidy")
 scena_skutera = ExtResource("15")
 scena_slizgacza = ExtResource("16")
 scena_wybuchu = ExtResource("17")
 dzwiek_zadla = ExtResource("20")
 dzwiek_plazmy = ExtResource("21")
+
+[node name="Asteroidy" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "wrogowie", "iskry")]
+physics_interpolation_mode = 2
+script = ExtResource("26")
+statek = NodePath("../Statek")
+kamera = NodePath("../Kamera")
+wrogowie = NodePath("../Wrogowie")
+iskry = NodePath("../Iskry")
+scena = ExtResource("27")
+dzwiek_rozpadu = ExtResource("28")
+
+[node name="Uwaga" type="AudioStreamPlayer" parent="Asteroidy"]
+stream = ExtResource("29")
+volume_db = -9.0
+
+[node name="Stuk" type="AudioStreamPlayer" parent="Asteroidy"]
+stream = ExtResource("23")
+volume_db = -9.0
+max_polyphony = 6
 
 [node name="DzwiekFali" type="AudioStreamPlayer" parent="Wrogowie"]
 stream = ExtResource("22")
@@ -217,7 +241,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "obrazenia")]
+[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "obrazenia")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -227,6 +251,7 @@ script = ExtResource("24")
 statek = NodePath("../../Statek")
 kamera = NodePath("../../Kamera")
 wrogowie = NodePath("../../Wrogowie")
+asteroidy = NodePath("../../Asteroidy")
 obrazenia = NodePath("../Obrazenia")
 
 [node name="Wynik" type="Label" parent="HUD/Walka"]

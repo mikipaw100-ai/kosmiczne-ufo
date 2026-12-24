@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skrypty/asteroida.gd" id="1"]
+[ext_resource type="Shader" path="res://shadery/skala.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shadery/ogon.gdshader" id="3"]
+[ext_resource type="Shader" path="res://shadery/wybuch_blysk.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shadery/smuga.gdshader" id="5"]
+[ext_resource type="Script" path="res://skrypty/smuga.gd" id="6"]
+[ext_resource type="AudioStream" path="res://dzwieki/meteoryt.wav" id="7"]
+[ext_resource type="PackedScene" path="res://modele/skaly/skala_1.glb" id="8"]
+[ext_resource type="PackedScene" path="res://modele/skaly/skala_2.glb" id="9"]
+[ext_resource type="PackedScene" path="res://modele/skaly/skala_3.glb" id="10"]
+[ext_resource type="PackedScene" path="res://modele/skaly/meteoryt.glb" id="11"]
+
+[sub_resource type="ShaderMaterial" id="m_skala"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="m_ogon"]
+shader = ExtResource("3")
+
+[sub_resource type="SphereMesh" id="s_ogon"]
+material = SubResource("m_ogon")
+radius = 1.0
+height = 2.0
+radial_segments = 32
+rings = 36
+
+[sub_resource type="ShaderMaterial" id="m_blask"]
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="s_blask"]
+material = SubResource("m_blask")
+
+[sub_resource type="ShaderMaterial" id="m_smuga"]
+shader = ExtResource("5")
+shader_parameter/kolor = Color(1, 0.42, 0.08, 1)
+
+[node name="Asteroida" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+skaly = Array[PackedScene]([ExtResource("8"), ExtResource("9"), ExtResource("10")])
+meteoryt = ExtResource("11")
+material = SubResource("m_skala")
+
+[node name="Skala" type="MeshInstance3D" parent="."]
+
+[node name="Ogien" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 20.0
+mesh = SubResource("s_ogon")
+
+[node name="Blask" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("s_blask")
+
+[node name="Smuga" type="MeshInstance3D" parent="." node_paths=PackedStringArray("statek", "punkt")]
+top_level = true
+material_override = SubResource("m_smuga")
+cast_shadow = 0
+script = ExtResource("6")
+statek = NodePath("..")
+punkt = NodePath("../Skala")
+czas = 0.9
+odstep = 0.03
+
+[node name="Dzwiek" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("7")
+volume_db = 3.0
+unit_size = 22.0
+max_distance = 260.0
+panning_strength = 0.8

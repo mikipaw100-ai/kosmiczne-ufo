@@ -1,6 +1,6 @@
 # Kosmiczne UFO
 
-Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed falami kosmitów na skuterach i ślizgaczach.
+Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed falami kosmitów na skuterach i ślizgaczach. Uważaj na meteoryty: wpadają i w Ciebie, i w kosmitów!
 
 ![Walka z kosmitami](zrzuty/walka.jpg)
 
@@ -36,13 +36,15 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 
 ## Co jest w środku
 
-- `sceny/`: statek, kosmici, planety i cała gra
-- `skrypty/`: lot, strzelanie, fale kosmitów, wybuchy
+- `sceny/`: statek, kosmici, meteoryty, planety i cała gra
+- `skrypty/`: lot, strzelanie, fale kosmitów, meteoryty, wybuchy
 - `shadery/`: niebo, planety, osłona, płomienie
 - `modele/`: modele 3D zrobione w Blenderze
 - `dzwieki/`: dźwięki
-- `blender/`: pociski kosmitów do edycji w Blenderze
+- `blender/`: pociski kosmitów i meteoryt do edycji w Blenderze
 - `pobierz/`: gotowa gra na Windows i Linux
 - `instalator/`: skrypt instalatora na Windows (NSIS)
 
 ![Kosmici z bliska](zrzuty/kosmici.jpg)
+
+![Meteoryty](zrzuty/meteoryty.jpg)
