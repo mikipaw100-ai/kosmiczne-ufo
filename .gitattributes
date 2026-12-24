@@ -8,3 +8,5 @@
 *.bmp binary
 *.png binary
 *.jpg binary
+# ZIP z GitHuba ma zawierać sam projekt, bez instalatora, żeby Windows go nie blokował.
+pobierz export-ignore
