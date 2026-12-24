@@ -4,19 +4,16 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 
 ![Walka z kosmitami](zrzuty/walka.jpg)
 
-## Pobierz grę
+## Zagraj
 
-- **Windows:** [KosmiczneUFO_Instalator.exe](https://github.com/mikipaw100-ai/kosmiczne-ufo/raw/main/pobierz/KosmiczneUFO_Instalator.exe) (47 MB), pobierz i uruchom
-- **Linux:** [KosmiczneUFO_Linux.zip](https://github.com/mikipaw100-ai/kosmiczne-ufo/raw/main/pobierz/KosmiczneUFO_Linux.zip) (50 MB), rozpakuj i uruchom `KosmiczneUFO.x86_64`
-
-### Windows blokuje instalator?
-
-Instalator nie ma płatnego podpisu cyfrowego, więc przeglądarka albo Defender może go zablokować. Nie wyłączaj ochrony. Zagraj przez Godota, który jest podpisany:
+**Windows** (przez Godota, bez instalatora):
 
 1. Pobierz [Godot 4.8 dla Windows](https://godotengine.org/download/windows/) (wersja zwykła, bez .NET) i rozpakuj.
 2. Pobierz [projekt gry (ZIP)](https://github.com/mikipaw100-ai/kosmiczne-ufo/archive/refs/heads/main.zip) i rozpakuj: prawy przycisk, **Wyodrębnij wszystkie**.
 3. Uruchom Godota, kliknij **Importuj** i wskaż plik `project.godot` z rozpakowanego folderu.
 4. Poczekaj, aż wczytają się modele, i naciśnij **F5**.
+
+**Linux:** pobierz [KosmiczneUFO_Linux.zip](https://github.com/mikipaw100-ai/kosmiczne-ufo/raw/main/pobierz/KosmiczneUFO_Linux.zip) (50 MB), rozpakuj i uruchom `KosmiczneUFO.x86_64`.
 
 ## Sterowanie
 
@@ -43,7 +40,7 @@ Instalator nie ma płatnego podpisu cyfrowego, więc przeglądarka albo Defender
 - `modele/`: modele 3D zrobione w Blenderze
 - `dzwieki/`: dźwięki
 - `blender/`: pociski kosmitów do edycji w Blenderze
-- `pobierz/`: gotowa gra na Windows i Linux
+- `pobierz/`: gotowa gra na Linux
 - `instalator/`: skrypt instalatora na Windows (NSIS)
 
 ![Kosmici z bliska](zrzuty/kosmici.jpg)

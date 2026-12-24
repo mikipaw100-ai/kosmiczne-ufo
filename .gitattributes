@@ -8,5 +8,5 @@
 *.bmp binary
 *.png binary
 *.jpg binary
-# ZIP z GitHuba ma zawierać sam projekt, bez instalatora, żeby Windows go nie blokował.
+# ZIP z GitHuba ma zawierać sam projekt, bez gotowych wersji gry.
 pobierz export-ignore
