@@ -116,6 +116,8 @@ var _lufy_baza: Array[Vector3] = []
 @onready var _pilot: Node3D = $Wizual/Pilot
 @onready var _wyloty: Array[Node3D] = [$Wizual/WylotL, $Wizual/WylotP]
 @onready var _plomienie: Array[MeshInstance3D] = [$Wizual/PlomienL, $Wizual/PlomienP]
+## Uchwyty na rakiety po bokach kadłuba: lewy i prawy.
+@onready var wyrzutnie: Array[Node3D] = [$Wizual/WyrzutniaL, $Wizual/WyrzutniaP]
 @onready var _banka: MeshInstance3D = $Wizual/Oslona
 @onready var _dzwiek_oslony: AudioStreamPlayer = $DzwiekOslony
 @onready var _dzwiek_strzal: AudioStreamPlayer = $DzwiekStrzal
@@ -336,6 +338,13 @@ func _strzel(spoznienie: float) -> void:
 	_dzwiek_strzal.play()
 	_wibruj(0.28, 0.12, 0.06)
 	strzelono.emit()
+
+
+## Kopnięcie po odpaleniu rakiety z lewej (0) albo prawej (1) strony.
+func odrzut_rakiety(strona: int) -> void:
+	velocity += global_basis.z * 3.0
+	_przechyl_v += Vector2(0.35, -0.9 if strona == 0 else 0.9)
+	_wibruj(0.7, 0.6, 0.18)
 
 
 func _animuj_silniki(dt: float) -> void:

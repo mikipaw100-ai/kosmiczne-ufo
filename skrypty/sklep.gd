@@ -1,6 +1,6 @@
 class_name Sklep
 extends Control
-## Sklep w hangarze bazy: cztery ulepszenia i przycisk odlotu. Działa na padzie, klawiaturze i myszy.
+## Sklep w hangarze bazy: cztery ulepszenia, rakiety i przycisk odlotu. Działa na padzie, klawiaturze i myszy.
 
 signal odlot
 signal kupiono(nazwa: String)

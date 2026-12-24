@@ -8,10 +8,10 @@ extends CanvasLayer
 
 const TURKUS := Color(0.55, 1.0, 0.92)
 const NA_CELU := Color(1.0, 0.60, 0.28)
-const KLAWIATURA := "Mysz: celowanie    WASD: lot    Spacja / Ctrl: góra / dół    Shift: dopalacz    Lewy przycisk: ogień    Esc: pauza"
-const PRZEGLADARKA := "Mysz: celowanie    WASD: lot    Spacja / C: góra / dół    Shift: dopalacz    Lewy przycisk: ogień    Esc: pauza"
+const KLAWIATURA := "Mysz: celowanie    WASD: lot    Spacja / Ctrl: góra / dół    Shift: dopalacz    Lewy przycisk: ogień    Prawy: rakieta    Esc: pauza"
+const PRZEGLADARKA := "Mysz: celowanie    WASD: lot    Spacja / C: góra / dół    Shift: dopalacz    Lewy przycisk: ogień    Prawy: rakieta    Esc: pauza"
 const NOWA_GRA := "Zacznij od nowa"
-const PAD := "Prawa gałka: celowanie    Lewa gałka: lot    A / B: góra / dół    LB: dopalacz    RB: ogień    Start: pauza"
+const PAD := "Prawa gałka: celowanie    Lewa gałka: lot    A / B: góra / dół    LB: dopalacz    RB: ogień    LT: rakieta    Start: pauza"
 
 var _rozwarcie := 0.0
 var _podpowiedz := 12.0
@@ -68,7 +68,7 @@ func _ustaw_podpowiedzi(pad: bool) -> void:
 ## Kasuje postęp, ale dopiero po drugim naciśnięciu.
 func _nowa_gra() -> void:
 	if %NowaGra.text == NOWA_GRA:
-		%NowaGra.text = "Skasować kryształy i ulepszenia?"
+		%NowaGra.text = "Skasować kryształy i zakupy?"
 		return
 	postep.wyczysc()
 	ustawienia.zapisz()

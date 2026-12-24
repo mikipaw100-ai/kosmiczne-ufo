@@ -174,11 +174,23 @@ func sprawdz_trafienie(od: Vector3, do: Vector3, moc: float) -> bool:
 		skala.velocity += (do - od).normalized() * 0.5 / maxf(skala.promien, 1.0)
 		skala.zycie -= minf(moc, 3.0)
 		if skala.zycie <= 0.0:
-			if skala.promien > 1.5:
-				krysztaly.rozsyp(gdzie, skala.velocity * 0.4, krysztaly_ze_skaly)
-			rozbij(skala, od - do)
+			_skrusz(skala, od - do)
 		return true
 	return false
+
+
+## Wybuch rakiety kruszy wszystkie skały w pobliżu.
+func uderz_wokol(gdzie: Vector3, zasieg: float) -> void:
+	for skala: Asteroida in lista.duplicate():
+		if skala.global_position.distance_to(gdzie) - skala.promien < zasieg:
+			_skrusz(skala, gdzie - skala.global_position)
+
+
+## Gracz rozbił skałę, więc dostaje za nią kryształy.
+func _skrusz(skala: Asteroida, skad: Vector3) -> void:
+	if skala.promien > 1.5:
+		krysztaly.rozsyp(skala.global_position, skala.velocity * 0.4, krysztaly_ze_skaly)
+	rozbij(skala, skad)
 
 
 ## Rozbija skałę. Duża pęka na mniejsze kawałki, które lecą dalej od strony uderzenia.

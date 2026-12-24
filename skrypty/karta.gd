@@ -1,6 +1,6 @@
 class_name Karta
 extends Button
-## Jedno ulepszenie w sklepie: obrazek, nazwa, poziom, co daje i ile kosztuje.
+## Jedna rzecz w sklepie: obrazek, nazwa, poziom albo zapas, co daje i ile kosztuje.
 
 const TURKUS := Color(0.55, 1.0, 0.92)
 const ROZ := Color(1.0, 0.55, 0.80)
@@ -8,7 +8,7 @@ const ALARM := Color(1.0, 0.42, 0.36)
 const TLO := Color(0.075, 0.07, 0.14, 0.93)
 const PUSTE := Color(0.24, 0.23, 0.34)
 
-## Nazwa ulepszenia z klasy Postep.
+## Nazwa ulepszenia z klasy Postep albo „rakiety”.
 @export var ulepszenie := "miniguny"
 @export var tytul := "Miniguny"
 @export var opis := "Siła strzału"
@@ -50,7 +50,8 @@ func _process(dt: float) -> void:
 func _draw() -> void:
 	if postep == null:
 		return
-	var poziom: int = postep.poziomy[ulepszenie]
+	var na_sztuki := ulepszenie == Postep.RAKIETY
+	var poziom: int = postep.rakiety if na_sztuki else postep.poziomy[ulepszenie]
 	var koszt := postep.koszt(ulepszenie)
 	var stac := postep.stac(ulepszenie)
 	var font := get_theme_default_font()
@@ -64,24 +65,29 @@ func _draw() -> void:
 	ramka.anti_aliasing_size = 1.0
 	draw_style_box(ramka, Rect2(Vector2.ZERO, size))
 
-	draw_texture_rect(obrazek, Rect2(16.0, 14.0, 112.0, 112.0), false)
-	draw_string(font, Vector2(138.0, 54.0), tytul, HORIZONTAL_ALIGNMENT_LEFT, size.x - 148.0, 28)
-	for i in Postep.NAJWYZSZY:
-		var pole := Rect2(138.0 + i * 33.0, 76.0, 27.0, 13.0)
+	draw_texture_rect(obrazek, Rect2(12.0, 18.0, 98.0, 98.0), false)
+	draw_string(font, Vector2(118.0, 54.0), tytul, HORIZONTAL_ALIGNMENT_LEFT, size.x - 126.0, 28)
+	# Ulepszenie ma jeden rząd kratek, a rakiety dwa rzędy po sześć.
+	var dojdzie := postep.paczka() if na_sztuki else 1
+	var kupione := Postep.PACZKA_RAKIET if na_sztuki else 1
+	for i in (Postep.NAJWIECEJ_RAKIET if na_sztuki else Postep.NAJWYZSZY):
+		var pole := Rect2(118.0 + i * 31.0, 76.0, 25.0, 13.0)
+		if na_sztuki:
+			pole = Rect2(118.0 + (i % 6) * 26.0, 70.0 + (i / 6) * 17.0, 20.0, 12.0)
 		var kolor := PUSTE
 		if i < poziom:
-			kolor = TURKUS.lerp(Color.WHITE, _kupno if i == poziom - 1 else 0.0)
-		elif i == poziom and _wybrana > 0.5:
+			kolor = TURKUS.lerp(Color.WHITE, _kupno if i >= poziom - kupione else 0.0)
+		elif i < poziom + dojdzie and _wybrana > 0.5:
 			kolor = PUSTE.lerp(TURKUS, 0.35 + 0.2 * sin(Time.get_ticks_msec() * 0.006))
 		draw_rect(pole, kolor)
 
-	var teraz := "%d%s" % [roundi(postep.wartosc(ulepszenie, poziom)), jednostka]
+	var teraz := "%d%s" % [poziom if na_sztuki else roundi(postep.wartosc(ulepszenie, poziom)), jednostka]
 	draw_string(font, Vector2(20.0, 158.0), opis, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.72, 0.74, 0.86))
 	if koszt < 0:
 		draw_string(font, Vector2(20.0, 190.0), teraz, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, TURKUS)
-		draw_string(font, Vector2(0.0, 232.0), "Maksimum", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, TURKUS)
+		draw_string(font, Vector2(0.0, 232.0), "Pełny zapas" if na_sztuki else "Maksimum", HORIZONTAL_ALIGNMENT_CENTER, size.x, 24, TURKUS)
 		return
-	var potem := "%d%s" % [roundi(postep.wartosc(ulepszenie, poziom + 1)), jednostka]
+	var potem := "%d%s" % [poziom + dojdzie if na_sztuki else roundi(postep.wartosc(ulepszenie, poziom + 1)), jednostka]
 	draw_string(font, Vector2(20.0, 190.0), teraz, HORIZONTAL_ALIGNMENT_LEFT, -1, 25)
 	var x := 20.0 + font.get_string_size(teraz, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 14.0
 	draw_colored_polygon([Vector2(x, 173.0), Vector2(x + 13.0, 181.0), Vector2(x, 189.0)], TURKUS)

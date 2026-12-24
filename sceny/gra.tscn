@@ -41,6 +41,11 @@
 [ext_resource type="PackedScene" path="res://sceny/wrog_osa.tscn" id="39"]
 [ext_resource type="PackedScene" path="res://sceny/wrog_plaszczka.tscn" id="40"]
 [ext_resource type="PackedScene" path="res://sceny/wrog_zuk.tscn" id="41"]
+[ext_resource type="Script" path="res://skrypty/rakiety.gd" id="42"]
+[ext_resource type="PackedScene" path="res://sceny/rakieta.tscn" id="43"]
+[ext_resource type="AudioStream" path="res://dzwieki/rakieta.wav" id="44"]
+[ext_resource type="AudioStream" path="res://dzwieki/brak.wav" id="45"]
+[ext_resource type="Texture2D" path="res://ikony/rakieta.png" id="46"]
 
 [sub_resource type="ShaderMaterial" id="m_niebo"]
 shader = ExtResource("7")
@@ -239,6 +244,26 @@ statek = NodePath("../Statek")
 pociski = NodePath("../Pociski")
 wrogowie = NodePath("../Wrogowie")
 
+[node name="Rakiety" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "postep", "przeszkody")]
+physics_interpolation_mode = 2
+script = ExtResource("42")
+statek = NodePath("../Statek")
+kamera = NodePath("../Kamera")
+wrogowie = NodePath("../Wrogowie")
+asteroidy = NodePath("../Asteroidy")
+postep = NodePath("../Postep")
+scena = ExtResource("43")
+przeszkody = [NodePath("../Asteroidy"), NodePath("../Baza")]
+
+[node name="DzwiekStart" type="AudioStreamPlayer" parent="Rakiety"]
+stream = ExtResource("44")
+volume_db = -5.0
+max_polyphony = 4
+
+[node name="DzwiekBrak" type="AudioStreamPlayer" parent="Rakiety"]
+stream = ExtResource("45")
+volume_db = -10.0
+
 [node name="Krysztaly" type="Node3D" parent="." node_paths=PackedStringArray("statek", "wrogowie", "postep", "iskry")]
 physics_interpolation_mode = 2
 script = ExtResource("31")
@@ -297,7 +322,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "obrazenia", "baza", "postep")]
+[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "obrazenia", "baza", "postep", "rakiety")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -311,6 +336,8 @@ asteroidy = NodePath("../../Asteroidy")
 obrazenia = NodePath("../Obrazenia")
 baza = NodePath("../../Baza")
 postep = NodePath("../../Postep")
+rakiety = NodePath("../../Rakiety")
+ikona_rakiety = ExtResource("46")
 
 [node name="Wynik" type="Label" parent="HUD/Walka"]
 layout_mode = 1

@@ -8,6 +8,8 @@ extends Control
 @export var obrazenia: ColorRect
 @export var baza: Baza
 @export var postep: Postep
+@export var rakiety: Rakiety
+@export var ikona_rakiety: Texture2D
 
 const TURKUS := Color(0.55, 1.0, 0.92)
 const LIMONKA := Color(0.62, 1.0, 0.25)
@@ -36,15 +38,15 @@ var _info_czas := 0.0
 
 func _ready() -> void:
 	_napis.modulate.a = 0.0
-	_info.text = "Masz kryształy na ulepszenie: wleć do bazy!"
 	_krysztaly.text = str(postep.krysztaly)
 	postep.zmiana.connect(func() -> void:
 		_krysztaly.text = str(postep.krysztaly)
 		_zebrano = 1.0
 		# Podpowiedź pojawia się tylko w chwili, gdy uzbiera się na coś nowego.
 		if postep.na_cos_stac() and not _stac:
-			_info_czas = 7.0
+			_powiedz("Masz kryształy na ulepszenie: wleć do bazy!", 7.0)
 		_stac = postep.na_cos_stac())
+	rakiety.nie_wyszlo.connect(func(powod: String) -> void: _powiedz(powod, 2.5))
 	wrogowie.nowa_fala.connect(func(numer: int) -> void: _pokaz("Fala %d" % numer, LIMONKA))
 	wrogowie.fala_odparta.connect(func(_numer: int) -> void: _pokaz("Fala odparta!", TURKUS))
 	wrogowie.trafiony.connect(func(zestrzelony: bool) -> void:
@@ -66,6 +68,12 @@ func _pokaz(tekst: String, kolor: Color) -> void:
 	_napis.text = tekst
 	_napis.add_theme_color_override("font_color", kolor)
 	_napis_czas = 2.2
+
+
+## Mała podpowiedź na dole ekranu.
+func _powiedz(tekst: String, czas: float) -> void:
+	_info.text = tekst
+	_info_czas = czas
 
 
 func _process(dt: float) -> void:
@@ -100,6 +108,7 @@ func _process(dt: float) -> void:
 
 func _draw() -> void:
 	_rysuj_oslone()
+	_rysuj_rakiety()
 	for wrog in wrogowie.lista:
 		_rysuj_znacznik(wrog)
 	for skala in asteroidy.lista:
@@ -133,6 +142,30 @@ func _rysuj_oslone() -> void:
 		var pelne := clampf(ile * kratek - i, 0.0, 1.0)
 		if pelne > 0.0:
 			draw_rect(Rect2(pole.position, Vector2(SZER * pelne, 16.0)), kolor)
+
+
+## Zapas rakiet nad paskiem osłony i romb na kosmicie, w którego poleci następna.
+func _rysuj_rakiety() -> void:
+	var sa := postep.rakiety > 0
+	var gdzie := Vector2(26.0, size.y - 168.0)
+	draw_texture_rect(ikona_rakiety, Rect2(gdzie, Vector2(68.0, 68.0)), false, Color.WHITE if sa else Color(1.0, 1.0, 1.0, 0.35))
+	var napis := "x%d" % postep.rakiety
+	var font := get_theme_default_font()
+	draw_string_outline(font, gdzie + Vector2(74.0, 45.0), napis, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, 8, TLO)
+	draw_string(font, gdzie + Vector2(74.0, 45.0), napis, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, TURKUS if sa else Color(0.62, 0.64, 0.74))
+	if not is_instance_valid(rakiety.cel):
+		return
+	var p := _na_ekranie(rakiety.cel.global_position)
+	var ekran := Vector2(p.x, p.y)
+	if p.z <= 0.0 or not Rect2(Vector2.ZERO, size).grow(-24.0).has_point(ekran):
+		return
+	var r := clampf(rakiety.cel.promien * size.y / 1.35 / p.z, 14.0, 160.0) * 0.8 + 6.0 + 2.0 * sin(_czas * 8.0)
+	var rogi: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+	for i in 4:
+		var a := ekran + rogi[i] * r
+		var b := ekran + rogi[(i + 1) % 4] * r
+		draw_line(a, a.lerp(b, 0.36), OGIEN, 3.0, true)
+		draw_line(b, b.lerp(a, 0.36), OGIEN, 3.0, true)
 
 
 ## Miejsce punktu na ekranie. z > 0, gdy punkt jest przed kamerą.

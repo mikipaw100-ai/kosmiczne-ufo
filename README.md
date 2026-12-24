@@ -1,6 +1,6 @@
 # Kosmiczne UFO
 
-Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed falami kosmitów. Za zestrzelonych dostajesz kryształy, a w swojej bazie kupujesz za nie ulepszenia statku. Uważaj na meteoryty: wpadają i w Ciebie, i w kosmitów!
+Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed falami kosmitów. Za zestrzelonych dostajesz kryształy, a w swojej bazie kupujesz za nie ulepszenia statku i rakiety samonaprowadzające. Uważaj na meteoryty: wpadają i w Ciebie, i w kosmitów!
 
 ![Walka z kosmitami](zrzuty/walka.jpg)
 
@@ -26,6 +26,7 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 | Góra / dół | Spacja / Ctrl | A / B |
 | Dopalacz | Shift | LB |
 | Ogień | Lewy przycisk | RB |
+| Rakieta | Prawy przycisk | LT |
 | Pauza | Esc | Start |
 
 ## Baza i ulepszenia
@@ -34,7 +35,16 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 - Żeby wejść, po prostu wleć w otwarty hangar. Statek sam wyląduje, a osłona się naładuje.
 - Kryształy z kosmitów i rozbitych skał od razu trafiają na Twoje konto.
 - W bazie kupisz mocniejsze miniguny, osłonę, dopalacz i baterię (po 5 poziomów). Pad: A kupuje, B odlatuje. Klawiatura: Enter i Esc, albo mysz.
-- Kryształy i ulepszenia zapisują się same. Skasujesz je w pauzie przyciskiem „Zacznij od nowa”.
+- Kryształy, ulepszenia i rakiety zapisują się same. Skasujesz je w pauzie przyciskiem „Zacznij od nowa”.
+
+## Rakiety samonaprowadzające
+
+- Kupujesz je w bazie: 3 rakiety za 6 kryształów. Na statku mieści się 12.
+- Pomarańczowy romb pokazuje kosmitę, w którego poleci następna rakieta. Wybiera tego, który jest najbliżej celownika.
+- Rakieta sama skręca za celem, a jej wybuch rani wszystkich kosmitów w pobliżu. Gdy cel zniknie, szuka następnego.
+- Jak rakiety się skończą, trzeba wrócić do bazy i dokupić nowe.
+
+![Rakiety w walce i w sklepie](zrzuty/rakiety.jpg)
 
 ## Kosmici
 
@@ -57,11 +67,11 @@ Kosmiczna strzelanka 3D: lecisz swoim UFO z minigunami i bronisz się przed fala
 ## Co jest w środku
 
 - `sceny/`: statek, kosmici, baza, sklep, meteoryty, planety i cała gra
-- `skrypty/`: lot, strzelanie, fale kosmitów, baza, ulepszenia, meteoryty, wybuchy
+- `skrypty/`: lot, strzelanie, rakiety, fale kosmitów, baza, ulepszenia, meteoryty, wybuchy
 - `shadery/`: niebo, planety, osłona, płomienie
 - `modele/`: modele 3D zrobione w Blenderze
 - `dzwieki/`: dźwięki
-- `blender/`: pociski kosmitów, meteoryt, statek-baza, kryształ, osa, żuk i płaszczka do edycji w Blenderze
+- `blender/`: pociski kosmitów, meteoryt, statek-baza, kryształ, osa, żuk, płaszczka i rakieta do edycji w Blenderze
 - `pobierz/`: gotowa gra na Windows i Linux
 - `instalator/`: skrypt instalatora na Windows (NSIS)
 

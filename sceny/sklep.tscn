@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://ikony/oslona.png" id="11"]
 [ext_resource type="Texture2D" path="res://ikony/dopalacz.png" id="12"]
 [ext_resource type="Texture2D" path="res://ikony/bateria.png" id="13"]
+[ext_resource type="Texture2D" path="res://ikony/rakieta.png" id="14"]
 
 [node name="Sklep" type="Control"]
 process_mode = 1
@@ -70,11 +71,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -372.0
 offset_bottom = -120.0
-theme_override_constants/separation = 22
+theme_override_constants/separation = 20
 alignment = 1
 
 [node name="Miniguny" type="Button" parent="Karty"]
-custom_minimum_size = Vector2(336, 252)
+custom_minimum_size = Vector2(290, 252)
 layout_mode = 2
 script = ExtResource("2")
 ulepszenie = "miniguny"
@@ -85,7 +86,7 @@ obrazek = ExtResource("10")
 krysztal = ExtResource("3")
 
 [node name="Oslona" type="Button" parent="Karty"]
-custom_minimum_size = Vector2(336, 252)
+custom_minimum_size = Vector2(290, 252)
 layout_mode = 2
 script = ExtResource("2")
 ulepszenie = "oslona"
@@ -96,7 +97,7 @@ obrazek = ExtResource("11")
 krysztal = ExtResource("3")
 
 [node name="Dopalacz" type="Button" parent="Karty"]
-custom_minimum_size = Vector2(336, 252)
+custom_minimum_size = Vector2(290, 252)
 layout_mode = 2
 script = ExtResource("2")
 ulepszenie = "dopalacz"
@@ -107,7 +108,7 @@ obrazek = ExtResource("12")
 krysztal = ExtResource("3")
 
 [node name="Bateria" type="Button" parent="Karty"]
-custom_minimum_size = Vector2(336, 252)
+custom_minimum_size = Vector2(290, 252)
 layout_mode = 2
 script = ExtResource("2")
 ulepszenie = "bateria"
@@ -115,6 +116,17 @@ tytul = "Bateria"
 opis = "Ładowanie osłony"
 jednostka = " na s"
 obrazek = ExtResource("13")
+krysztal = ExtResource("3")
+
+[node name="Rakiety" type="Button" parent="Karty"]
+custom_minimum_size = Vector2(290, 252)
+layout_mode = 2
+script = ExtResource("2")
+ulepszenie = "rakiety"
+tytul = "Rakiety"
+opis = "Same lecą do celu"
+jednostka = " szt."
+obrazek = ExtResource("14")
 krysztal = ExtResource("3")
 
 [node name="Odlec" type="Button" parent="."]

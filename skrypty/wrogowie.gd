@@ -210,6 +210,14 @@ func sprawdz_trafienie(od: Vector3, do: Vector3, moc: float) -> bool:
 	return false
 
 
+## Wybuch rani wszystkich w pobliżu: w środku najmocniej, na brzegu o wiele słabiej.
+func uderz_wokol(gdzie: Vector3, zasieg: float, moc: float) -> void:
+	for wrog: Wrog in lista.duplicate():
+		var daleko := maxf(wrog.global_position.distance_to(gdzie) - wrog.promien, 0.0)
+		if daleko < zasieg:
+			trafiony.emit(wrog.oberwij(moc * lerpf(1.0, 0.35, daleko / zasieg)))
+
+
 func zestrzel(wrog: Wrog) -> void:
 	zestrzeleni += 1
 	lista.erase(wrog)
