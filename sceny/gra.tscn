@@ -1,0 +1,392 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://sceny/statek.tscn" id="1"]
+[ext_resource type="Script" path="res://skrypty/kamera.gd" id="2"]
+[ext_resource type="Script" path="res://skrypty/pociski.gd" id="3"]
+[ext_resource type="PackedScene" path="res://modele/pocisk.glb" id="4"]
+[ext_resource type="Script" path="res://skrypty/pyl.gd" id="5"]
+[ext_resource type="Shader" path="res://shadery/pyl.gdshader" id="6"]
+[ext_resource type="Shader" path="res://shadery/kosmos.gdshader" id="7"]
+[ext_resource type="Script" path="res://skrypty/hud.gd" id="8"]
+[ext_resource type="Shader" path="res://shadery/poswiata.gdshader" id="9"]
+[ext_resource type="Script" path="res://skrypty/ustawienia.gd" id="10"]
+[ext_resource type="PackedScene" path="res://sceny/planety.tscn" id="11"]
+[ext_resource type="Script" path="res://skrypty/wrogowie.gd" id="12"]
+[ext_resource type="Script" path="res://skrypty/iskry.gd" id="13"]
+[ext_resource type="Shader" path="res://shadery/iskry.gdshader" id="14"]
+[ext_resource type="PackedScene" path="res://sceny/wrog_scigacz.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://sceny/wrog_slizgacz.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://sceny/wybuch.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://modele/wrogowie/zadlo.glb" id="18"]
+[ext_resource type="PackedScene" path="res://modele/wrogowie/plazma.glb" id="19"]
+[ext_resource type="AudioStream" path="res://dzwieki/zadlo.wav" id="20"]
+[ext_resource type="AudioStream" path="res://dzwieki/plazma.wav" id="21"]
+[ext_resource type="AudioStream" path="res://dzwieki/fala.wav" id="22"]
+[ext_resource type="AudioStream" path="res://dzwieki/trafienie.wav" id="23"]
+[ext_resource type="Script" path="res://skrypty/hud_walka.gd" id="24"]
+[ext_resource type="Shader" path="res://shadery/obrazenia.gdshader" id="25"]
+
+[sub_resource type="ShaderMaterial" id="m_niebo"]
+shader = ExtResource("7")
+
+[sub_resource type="Sky" id="niebo"]
+sky_material = SubResource("m_niebo")
+radiance_size = 2
+
+[sub_resource type="Environment" id="srodowisko"]
+background_mode = 2
+sky = SubResource("niebo")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.58, 0.85, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 3
+tonemap_white = 6.0
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 0.95
+glow_bloom = 0.02
+glow_blend_mode = 0
+glow_hdr_threshold = 1.05
+
+[sub_resource type="ShaderMaterial" id="m_poswiata"]
+shader = ExtResource("9")
+
+[sub_resource type="ShaderMaterial" id="m_pyl"]
+shader = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="m_zadlo"]
+shader = ExtResource("9")
+shader_parameter/promien = 0.8
+shader_parameter/kolor = Color(0.5, 1, 0.08, 1)
+shader_parameter/rdzen = Color(0.95, 1, 0.75, 1)
+
+[sub_resource type="ShaderMaterial" id="m_plazma"]
+shader = ExtResource("9")
+shader_parameter/promien = 2.3
+shader_parameter/kolor = Color(0.42, 1, 0.05, 1)
+shader_parameter/rdzen = Color(0.8, 1, 0.5, 1)
+
+[sub_resource type="ShaderMaterial" id="m_iskry"]
+shader = ExtResource("14")
+
+[sub_resource type="ShaderMaterial" id="m_obrazenia"]
+shader = ExtResource("25")
+
+[sub_resource type="StyleBoxFlat" id="tlo_pauzy"]
+bg_color = Color(0.09, 0.085, 0.17, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.22, 0.85, 0.74, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 40.0
+content_margin_top = 30.0
+content_margin_right = 40.0
+content_margin_bottom = 30.0
+
+[node name="Gra" type="Node3D"]
+
+[node name="Otoczenie" type="WorldEnvironment" parent="."]
+environment = SubResource("srodowisko")
+
+[node name="Slonce" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.725, 0.413, -0.551, 0, 0.8, 0.6, 0.688, -0.435, 0.58, 0, 0, 0)
+light_color = Color(1, 0.93, 0.83, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.6
+shadow_normal_bias = 1.4
+directional_shadow_mode = 0
+directional_shadow_max_distance = 40.0
+
+[node name="Kontra" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8, -0.2, 0.566, 0, 0.943, 0.333, -0.6, 0.267, -0.755, 0, 0, 0)
+light_color = Color(0.55, 0.62, 1, 1)
+light_energy = 0.55
+
+[node name="Pyl" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("statek")]
+physics_interpolation_mode = 2
+cast_shadow = 0
+material_override = SubResource("m_pyl")
+script = ExtResource("5")
+statek = NodePath("../Statek")
+
+[node name="Pociski" type="Node3D" parent="." node_paths=PackedStringArray("cele")]
+physics_interpolation_mode = 2
+script = ExtResource("3")
+model = ExtResource("4")
+poswiata = SubResource("m_poswiata")
+cele = NodePath("../Wrogowie")
+
+[node name="Zadla" type="Node3D" parent="." node_paths=PackedStringArray("cele")]
+physics_interpolation_mode = 2
+script = ExtResource("3")
+model = ExtResource("18")
+poswiata = SubResource("m_zadlo")
+dlugosc_smugi = 4.5
+predkosc = 62.0
+czas_zycia = 2.6
+skala = 3.4
+limit = 160
+cele = NodePath("../Statek")
+moc = 5.0
+obrot = 9.0
+
+[node name="Plazmy" type="Node3D" parent="." node_paths=PackedStringArray("cele")]
+physics_interpolation_mode = 2
+script = ExtResource("3")
+model = ExtResource("19")
+poswiata = SubResource("m_plazma")
+dlugosc_smugi = 5.0
+predkosc = 44.0
+czas_zycia = 3.6
+skala = 6.0
+limit = 48
+cele = NodePath("../Statek")
+moc = 15.0
+obrot = 4.0
+
+[node name="Iskry" type="MultiMeshInstance3D" parent="."]
+physics_interpolation_mode = 2
+material_override = SubResource("m_iskry")
+cast_shadow = 0
+script = ExtResource("13")
+
+[node name="Wrogowie" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "zadla", "plazmy", "iskry")]
+physics_interpolation_mode = 2
+script = ExtResource("12")
+statek = NodePath("../Statek")
+kamera = NodePath("../Kamera")
+zadla = NodePath("../Zadla")
+plazmy = NodePath("../Plazmy")
+iskry = NodePath("../Iskry")
+scena_skutera = ExtResource("15")
+scena_slizgacza = ExtResource("16")
+scena_wybuchu = ExtResource("17")
+dzwiek_zadla = ExtResource("20")
+dzwiek_plazmy = ExtResource("21")
+
+[node name="DzwiekFali" type="AudioStreamPlayer" parent="Wrogowie"]
+stream = ExtResource("22")
+volume_db = -8.0
+
+[node name="DzwiekTrafienia" type="AudioStreamPlayer" parent="Wrogowie"]
+stream = ExtResource("23")
+volume_db = -10.0
+max_polyphony = 6
+
+[node name="Statek" parent="." node_paths=PackedStringArray("pociski", "kamera", "wrogowie") instance=ExtResource("1")]
+pociski = NodePath("../Pociski")
+kamera = NodePath("../Kamera")
+wrogowie = NodePath("../Wrogowie")
+
+[node name="Kamera" type="Camera3D" parent="." node_paths=PackedStringArray("statek")]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 9.4)
+current = true
+fov = 68.0
+near = 0.1
+far = 5000.0
+script = ExtResource("2")
+statek = NodePath("../Statek")
+
+[node name="Planety" parent="." node_paths=PackedStringArray("kamera", "slonce") instance=ExtResource("11")]
+kamera = NodePath("../Kamera")
+slonce = NodePath("../Slonce")
+
+[node name="Ustawienia" type="Node" parent="." node_paths=PackedStringArray("statek", "otoczenie", "slonce")]
+script = ExtResource("10")
+statek = NodePath("../Statek")
+otoczenie = NodePath("../Otoczenie")
+slonce = NodePath("../Slonce")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("statek", "ustawienia")]
+process_mode = 3
+script = ExtResource("8")
+statek = NodePath("../Statek")
+ustawienia = NodePath("../Ustawienia")
+
+[node name="Obrazenia" type="ColorRect" parent="HUD"]
+material = SubResource("m_obrazenia")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "obrazenia")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("24")
+statek = NodePath("../../Statek")
+kamera = NodePath("../../Kamera")
+wrogowie = NodePath("../../Wrogowie")
+obrazenia = NodePath("../Obrazenia")
+
+[node name="Wynik" type="Label" parent="HUD/Walka"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 66.0
+offset_right = -36.0
+offset_bottom = 102.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Oslona" type="Label" parent="HUD/Walka"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -98.0
+offset_right = 300.0
+offset_bottom = -64.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 0
+
+[node name="Napis" type="Label" parent="HUD/Walka"]
+layout_mode = 1
+anchors_preset = 10
+anchor_top = 0.24
+anchor_right = 1.0
+anchor_bottom = 0.24
+offset_left = 0.0
+offset_top = -40.0
+offset_right = 0.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+
+[node name="Celownik" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -50.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+
+[node name="Predkosc" type="Label" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -80.0
+offset_right = -36.0
+offset_bottom = -30.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+
+[node name="Fps" type="Label" parent="HUD"]
+visible = false
+offset_left = 36.0
+offset_top = 24.0
+offset_right = 220.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+
+[node name="Sterowanie" type="Label" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 24.0
+offset_bottom = 60.0
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Pauza" type="CenterContainer" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="HUD/Pauza"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("tlo_pauzy")
+
+[node name="Lista" type="VBoxContainer" parent="HUD/Pauza/Panel"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Tytul" type="Label" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Pauza"
+horizontal_alignment = 1
+
+[node name="Dalej" type="Button" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Graj dalej"
+
+[node name="CzuloscOpis" type="Label" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Czułość celowania: 100%"
+
+[node name="Czulosc" type="HSlider" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 20.0
+max_value = 300.0
+step = 5.0
+value = 100.0
+
+[node name="OdwrocY" type="CheckButton" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Odwróć celowanie góra / dół"
+
+[node name="Grafika" type="Button" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Grafika: wysoka"
+
+[node name="PokazFps" type="CheckButton" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Pokaż licznik FPS"
+
+[node name="Wyjdz" type="Button" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Wyjdź z gry"

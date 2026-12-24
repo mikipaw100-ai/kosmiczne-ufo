@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kosmiczne UFO</title>
+<meta name="claude:search" content="Gra 3D w kosmosie, w którą gra się w przeglądarce. Lecisz UFO z pilotem w szklanej kabinie, celujesz myszą lub padem i strzelasz z dwóch minigunów. Prototyp zręcznościowej strzelanki kosmicznej z widokiem zza statku.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c0a1f;color:#eaf6f3;font:18px/1.5 "Trebuchet MS","Segoe UI",sans-serif}
+#canvas{display:block;outline:none}
+#ladowanie{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#0c0a1f}
+#ladowanie[hidden]{display:none}
+h1{margin:0;font-size:44px;line-height:1.05}
+progress{width:min(360px,80vw);height:14px;accent-color:#38d9bc}
+p{margin:0;max-width:34em}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Ta przeglądarka nie obsługuje grafiki potrzebnej do gry.</canvas>
+<div id="ladowanie">
+<h1>Kosmiczne UFO</h1>
+<progress id="pasek" max="100"></progress>
+<p id="opis" role="status">Wczytuję grę…</p>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const blad = tekst => { $('pasek').hidden = true; $('ladowanie').hidden = false; $('opis').textContent = tekst; };
+const brak = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+if (brak.length) {
+	blad('Gra nie ruszy w tej przeglądarce. Otwórz ją w Chrome, Edge albo Firefox na komputerze. Brakuje: ' + brak.join(', '));
+} else {
+	const silnik = new Engine({...$GODOT_CONFIG,
+		args: ['--main-pack', 'gra.pck'],
+		onProgress(ile, razem) {
+			if (!razem) return;
+			$('pasek').value = 100 * ile / razem;
+			$('opis').textContent = ile < razem ? 'Wczytuję grę: ' + Math.round(100 * ile / razem) + '%' : 'Uruchamiam…';
+		}
+	});
+	// Dane gry leżą w dane.json jako tekst base64: strona nie serwuje plików .pck.
+	const dane = fetch('dane.json').then(o => {
+		if (!o.ok) throw new Error('dane.json: ' + o.status);
+		return o.json();
+	}).then(({pck}) => silnik.preloadFile(Uint8Array.from(atob(pck), z => z.charCodeAt(0)).buffer, 'gra.pck'));
+	Promise.all([silnik.init('index'), dane]).then(() => silnik.start()).then(() => { $('ladowanie').hidden = true; $('canvas').focus(); },
+		e => { console.error(e); blad('Nie udało się uruchomić gry: ' + (e && e.message || e)); });
+}
+}
+</script>
+</body>
+</html>

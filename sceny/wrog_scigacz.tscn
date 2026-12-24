@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skrypty/wrog.gd" id="1"]
+[ext_resource type="PackedScene" path="res://modele/wrogowie/scigacz.glb" id="2"]
+[ext_resource type="PackedScene" path="res://modele/wrogowie/kosmita.glb" id="3"]
+[ext_resource type="Shader" path="res://shadery/plomien.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shadery/wybuch_blysk.gdshader" id="5"]
+[ext_resource type="Shader" path="res://shadery/smuga.gdshader" id="6"]
+[ext_resource type="Script" path="res://skrypty/smuga.gd" id="7"]
+[ext_resource type="AudioStream" path="res://dzwieki/ladowanie.wav" id="8"]
+
+[sub_resource type="ShaderMaterial" id="m_plomien"]
+shader = ExtResource("4")
+shader_parameter/srodek = Color(0.92, 1, 0.6, 1)
+shader_parameter/brzeg = Color(0.4, 1, 0.05, 1)
+
+[sub_resource type="CylinderMesh" id="s_plomien"]
+material = SubResource("m_plomien")
+top_radius = 0.05
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 16
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="m_ladunek"]
+shader = ExtResource("5")
+
+[sub_resource type="QuadMesh" id="s_ladunek"]
+material = SubResource("m_ladunek")
+
+[sub_resource type="ShaderMaterial" id="m_smuga"]
+shader = ExtResource("6")
+shader_parameter/kolor = Color(0.45, 1, 0.1, 1)
+
+[node name="Skuter" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+skala = 2.0
+wyloty = Array[Vector3]([Vector3(-0.77, -0.37, -0.86), Vector3(0.77, -0.37, -0.86)])
+
+[node name="Wizual" type="Node3D" parent="."]
+
+[node name="Model" parent="Wizual" instance=ExtResource("2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.75, 0)
+
+[node name="Kosmita1" parent="Wizual" instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.75, 0)
+
+[node name="Plomien1" type="MeshInstance3D" parent="Wizual"]
+transform = Transform3D(0.085, 0, 0, 0, 0, -0.085, 0, 1.1, 0, -0.12, -0.17, 1.45)
+cast_shadow = 0
+mesh = SubResource("s_plomien")
+
+[node name="Plomien2" type="MeshInstance3D" parent="Wizual"]
+transform = Transform3D(0.085, 0, 0, 0, 0, -0.085, 0, 1.1, 0, 0.12, -0.17, 1.45)
+cast_shadow = 0
+mesh = SubResource("s_plomien")
+
+[node name="Ladunek" type="MeshInstance3D" parent="Wizual"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("s_ladunek")
+
+[node name="Ogon" type="Node3D" parent="Wizual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 1.45)
+
+[node name="Smuga1" type="MeshInstance3D" parent="." node_paths=PackedStringArray("statek", "punkt")]
+top_level = true
+material_override = SubResource("m_smuga")
+cast_shadow = 0
+script = ExtResource("7")
+statek = NodePath("..")
+punkt = NodePath("../Wizual/Ogon")
+czas = 0.7
+szerokosc = 0.34
+odstep = 0.03
+
+[node name="Dzwiek" type="AudioStreamPlayer3D" parent="."]
+volume_db = 2.0
+unit_size = 28.0
+max_distance = 420.0
+max_polyphony = 3
+panning_strength = 0.8
+
+[node name="DzwiekLadowania" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("8")
+volume_db = 0.0
+unit_size = 28.0
+max_distance = 420.0
+max_polyphony = 3
+panning_strength = 0.8

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skrypty/wybuch.gd" id="1"]
+[ext_resource type="Shader" path="res://shadery/dym.gdshader" id="2"]
+[ext_resource type="PackedScene" path="res://modele/wrogowie/odlamki.glb" id="3"]
+[ext_resource type="Shader" path="res://shadery/wybuch_blysk.gdshader" id="4"]
+[ext_resource type="Shader" path="res://shadery/wybuch_pierscien.gdshader" id="5"]
+[ext_resource type="AudioStream" path="res://dzwieki/wybuch.wav" id="6"]
+
+[sub_resource type="ShaderMaterial" id="m_dym"]
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="m_blysk"]
+shader = ExtResource("4")
+
+[sub_resource type="QuadMesh" id="s_blysk"]
+material = SubResource("m_blysk")
+
+[sub_resource type="ShaderMaterial" id="m_pierscien"]
+shader = ExtResource("5")
+
+[sub_resource type="QuadMesh" id="s_pierscien"]
+material = SubResource("m_pierscien")
+orientation = 1
+
+[node name="Wybuch" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("1")
+material_dymu = SubResource("m_dym")
+odlamki = ExtResource("3")
+
+[node name="Blysk" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("s_blysk")
+
+[node name="Pierscien" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("s_pierscien")
+
+[node name="Swiatlo" type="OmniLight3D" parent="."]
+light_energy = 0.0
+
+[node name="Dzwiek" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("6")
+volume_db = 6.0
+unit_size = 40.0
+max_distance = 700.0
+panning_strength = 0.6

@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skrypty/planety.gd" id="s"]
+[ext_resource type="Script" path="res://skrypty/planeta.gd" id="p"]
+[ext_resource type="PackedScene" path="res://modele/planety/ziemia.glb" id="ziemia"]
+[ext_resource type="PackedScene" path="res://modele/planety/ksiezyc.glb" id="ksiezyc"]
+[ext_resource type="PackedScene" path="res://modele/planety/mars.glb" id="mars"]
+[ext_resource type="PackedScene" path="res://modele/planety/jowisz.glb" id="jowisz"]
+[ext_resource type="PackedScene" path="res://modele/planety/saturn.glb" id="saturn"]
+[ext_resource type="PackedScene" path="res://modele/planety/wenus.glb" id="wenus"]
+[ext_resource type="PackedScene" path="res://modele/planety/neptun.glb" id="neptun"]
+[ext_resource type="PackedScene" path="res://modele/planety/uran.glb" id="uran"]
+[ext_resource type="PackedScene" path="res://modele/planety/merkury.glb" id="merkury"]
+
+[node name="Planety" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("s")
+
+[node name="Ziemia" parent="." instance=ExtResource("ziemia")]
+transform = Transform3D(-409.83, 7.3856, -361.76, -148.18, 495.23, 177.98, 330.11, 231.47, -369.24, 1603.9, 572.43, -2469.8)
+script = ExtResource("p")
+obrot = 0.5
+jasnosc = 1.0
+atmosfera = Color(0.3, 0.62, 1, 1)
+moc_atmosfery = 0.75
+
+[node name="Ksiezyc" parent="." instance=ExtResource("ksiezyc")]
+transform = Transform3D(30.33, -18.224, 136.82, 72.785, 121.13, -4.4568e-15, -117.28, 70.466, 35.384, 701.25, 1075.1, -2711.5)
+script = ExtResource("p")
+obrot = 0.15
+jasnosc = 0.95
+
+[node name="Mars" parent="." instance=ExtResource("mars")]
+transform = Transform3D(130.44, 123.03, -269.87, 0.72031, 294.68, 134.69, 296.58, -54.821, 118.36, -2720.2, 365.61, -1211.1)
+script = ExtResource("p")
+obrot = 0.6
+jasnosc = 1.05
+atmosfera = Color(1, 0.55, 0.32, 1)
+moc_atmosfery = 0.28
+
+[node name="Jowisz" parent="." instance=ExtResource("jowisz")]
+transform = Transform3D(-324.52, -237.34, -476.86, -146.15, 576.64, -187.54, 512.22, 14.157, -355.63, 2756, 776.46, 895.46)
+script = ExtResource("p")
+obrot = 1.1
+jasnosc = 1.0
+atmosfera = Color(1, 0.82, 0.62, 1)
+moc_atmosfery = 0.16
+
+[node name="Saturn" parent="." instance=ExtResource("saturn")]
+transform = Transform3D(-275.08, 62.904, 248.49, -118.13, 292.38, -204.78, -227.49, -227.89, -194.14, -2303.4, 674.85, 1799.6)
+script = ExtResource("p")
+obrot = 1.0
+jasnosc = 1.0
+atmosfera = Color(1, 0.86, 0.6, 1)
+moc_atmosfery = 0.14
+pierscien = Vector2(1.24, 2.27)
+
+[node name="Wenus" parent="." instance=ExtResource("wenus")]
+transform = Transform3D(-229.89, 25.915, -66.065, 20.89, 238.77, 20.969, 67.822, 14.3, -230.4, 798.74, -776.46, 2785.5)
+script = ExtResource("p")
+obrot = -0.25
+jasnosc = 1.0
+atmosfera = Color(1, 0.86, 0.55, 1)
+moc_atmosfery = 0.5
+
+[node name="Neptun" parent="." instance=ExtResource("neptun")]
+transform = Transform3D(-156.5, 128.41, 165.49, -58.147, 171.82, -188.31, -201.23, -149.51, -74.286, -346.14, 1677.6, 2462.9)
+script = ExtResource("p")
+obrot = 0.8
+jasnosc = 1.1
+atmosfera = Color(0.3, 0.5, 1, 1)
+moc_atmosfery = 0.5
+
+[node name="Uran" parent="." instance=ExtResource("uran")]
+transform = Transform3D(-48.305, 188.54, -101.95, -176.02, 24.738, 129.14, 122.3, 110.07, 145.61, 2280.7, -1763.4, -830.1)
+script = ExtResource("p")
+obrot = 0.7
+jasnosc = 1.0
+atmosfera = Color(0.6, 0.95, 1, 1)
+moc_atmosfery = 0.35
+pierscien = Vector2(1.62, 1.8)
+
+[node name="Merkury" parent="." instance=ExtResource("merkury")]
+transform = Transform3D(66.163, -42.555, 111.05, -38.05, 112.82, 65.905, -112.67, -63.09, 42.953, -1206.7, -2084, -1789.1)
+script = ExtResource("p")
+obrot = 0.12
+jasnosc = 1.0

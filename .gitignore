@@ -1,0 +1,4 @@
+# Pliki tworzone przez Godota
+.godot/
+# Gotowe wersje gry (instalator idzie do Releases)
+build/

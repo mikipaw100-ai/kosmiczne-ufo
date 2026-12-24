@@ -1,0 +1,144 @@
+extends Control
+## Część ekranu do walki: osłona, wynik, znaczniki kosmitów, trafienia i napisy fal.
+
+@export var statek: Statek
+@export var kamera: Camera3D
+@export var wrogowie: Wrogowie
+@export var obrazenia: ColorRect
+
+const TURKUS := Color(0.55, 1.0, 0.92)
+const LIMONKA := Color(0.62, 1.0, 0.25)
+const ALARM := Color(1.0, 0.33, 0.26)
+const TLO := Color(0.05, 0.05, 0.12, 0.75)
+const CZAS_LUKU := 1.1
+
+var _trafienie := 0.0
+var _zestrzelenie := 0.0
+var _bol := 0.0
+var _luki: Array[Dictionary] = []  # kierunki, z których gracz oberwał
+var _napis_czas := 0.0
+var _czas := 0.0
+
+@onready var _wynik: Label = $Wynik
+@onready var _napis_oslony: Label = $Oslona
+@onready var _napis: Label = $Napis
+
+
+func _ready() -> void:
+	_napis.modulate.a = 0.0
+	wrogowie.nowa_fala.connect(func(numer: int) -> void: _pokaz("Fala %d" % numer, LIMONKA))
+	wrogowie.fala_odparta.connect(func(_numer: int) -> void: _pokaz("Fala odparta!", TURKUS))
+	wrogowie.trafiony.connect(func(zestrzelony: bool) -> void:
+		_trafienie = 1.0
+		if zestrzelony:
+			_zestrzelenie = 1.0)
+	statek.zniszczony.connect(func() -> void: _pokaz("Statek zniszczony!", ALARM))
+	statek.odrodzony.connect(func() -> void: _pokaz("Wracasz do walki!", TURKUS))
+	statek.trafiony.connect(func(skad: Vector3, moc: float) -> void:
+		_bol = minf(_bol + 0.3 + moc * 0.02, 1.0)
+		_luki.append({"skad": skad, "czas": CZAS_LUKU}))
+
+
+func _pokaz(tekst: String, kolor: Color) -> void:
+	_napis.text = tekst
+	_napis.add_theme_color_override("font_color", kolor)
+	_napis_czas = 2.2
+
+
+func _process(dt: float) -> void:
+	_czas += dt
+	_trafienie = maxf(_trafienie - dt / 0.14, 0.0)
+	_zestrzelenie = maxf(_zestrzelenie - dt / 0.45, 0.0)
+	_bol = maxf(_bol - dt / 0.6, 0.0)
+	_napis_czas = maxf(_napis_czas - dt, 0.0)
+	for luk in _luki:
+		luk.czas -= dt
+	_luki = _luki.filter(func(luk: Dictionary) -> bool: return luk.czas > 0.0)
+
+	var gra: bool = not kamera.w_wejsciu()
+	visible = gra
+	_napis.modulate.a = smoothstep(0.0, 0.5, _napis_czas) * smoothstep(2.2, 2.05, _napis_czas)
+	_wynik.text = "Fala %d     Zestrzeleni: %d" % [wrogowie.fala, wrogowie.zestrzeleni]
+	_wynik.visible = wrogowie.fala > 0
+	_napis_oslony.text = "Osłona" if statek.nietykalny <= 0.0 else "Osłona: nietykalny"
+
+	var ile := statek.oslona / statek.oslona_pelna
+	var slabo := (0.32 + 0.12 * sin(_czas * 6.0)) * smoothstep(0.35, 0.1, ile)
+	obrazenia.material.set_shader_parameter("moc", maxf(_bol, maxf(slabo, 0.0 if statek.zyje else 0.8)))
+	queue_redraw()
+
+
+func _draw() -> void:
+	_rysuj_oslone()
+	for wrog in wrogowie.lista:
+		_rysuj_znacznik(wrog)
+	var s := size / 2.0
+	if statek.zyje and _trafienie > 0.0:
+		var kolor := (ALARM if _zestrzelenie > 0.0 else Color.WHITE)
+		kolor.a = _trafienie
+		for k in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			draw_line(s + k * 15.0, s + k * 23.0, kolor, 3.0, true)
+	for luk in _luki:
+		var lokalny: Vector3 = kamera.global_basis.inverse() * luk.skad
+		var kat := atan2(lokalny.x, -lokalny.z) - PI / 2.0
+		var kolor := ALARM
+		kolor.a = luk.czas / CZAS_LUKU
+		draw_arc(s, 150.0, kat - 0.28, kat + 0.28, 16, kolor, 7.0, true)
+
+
+func _rysuj_oslone() -> void:
+	const ILE := 10
+	const SZER := 24.0
+	var ile := statek.oslona / statek.oslona_pelna
+	var kolor := TURKUS if ile > 0.35 else ALARM
+	for i in ILE:
+		var pole := Rect2(36.0 + i * (SZER + 3.0), size.y - 58.0, SZER, 16.0)
+		draw_rect(pole.grow(2.0), TLO)
+		var pelne := clampf(ile * ILE - i, 0.0, 1.0)
+		if pelne > 0.0:
+			draw_rect(Rect2(pole.position, Vector2(SZER * pelne, 16.0)), kolor)
+
+
+## Miejsce punktu na ekranie. z > 0, gdy punkt jest przed kamerą.
+func _na_ekranie(punkt: Vector3) -> Vector3:
+	var p := kamera.global_transform.affine_inverse() * punkt
+	var skala := size.y / 2.0 / tan(deg_to_rad(kamera.fov) / 2.0)
+	var z := maxf(absf(p.z), 0.01)
+	return Vector3(size.x / 2.0 + p.x / z * skala, size.y / 2.0 - p.y / z * skala, -p.z)
+
+
+func _rysuj_znacznik(wrog: Wrog) -> void:
+	var p := _na_ekranie(wrog.global_position)
+	var ekran := Vector2(p.x, p.y)
+	var kolor := ALARM if wrog.strzela else LIMONKA
+	var srodek := size / 2.0
+	if p.z > 0.0 and Rect2(Vector2.ZERO, size).grow(-24.0).has_point(ekran):
+		var r := clampf(wrog.promien * size.y / 1.35 / p.z, 14.0, 160.0)
+		if r < 60.0:
+			_trojkat(ekran - Vector2(0.0, r + 14.0), Vector2.DOWN, 7.0, kolor)
+		if wrog == statek.na_celu:
+			for k in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				var rog: Vector2 = ekran + k * r
+				draw_line(rog, rog - Vector2(k.x * r * 0.35, 0.0), TURKUS, 2.5, true)
+				draw_line(rog, rog - Vector2(0.0, k.y * r * 0.35), TURKUS, 2.5, true)
+		if wrog.zycie < wrog.zycie_pelne:
+			var pasek := Rect2(ekran + Vector2(-22.0, r + 8.0), Vector2(44.0, 5.0))
+			draw_rect(pasek.grow(1.5), TLO)
+			draw_rect(Rect2(pasek.position, Vector2(44.0 * wrog.zycie / wrog.zycie_pelne, 5.0)), LIMONKA)
+		return
+	# Poza ekranem: strzałka na elipsie wokół środka pokazuje, w którą stronę się obrócić.
+	var kierunek := ekran - srodek
+	if p.z <= 0.0 and kierunek.length() < 1.0:
+		kierunek = Vector2.DOWN
+	kierunek = kierunek.normalized()
+	var miejsce := srodek + kierunek * Vector2(size.x * 0.40, size.y * 0.38)
+	_trojkat(miejsce, kierunek, 15.0 if wrog.strzela else 11.0, kolor)
+
+
+func _trojkat(gdzie: Vector2, kierunek: Vector2, r: float, kolor: Color) -> void:
+	var bok := kierunek.orthogonal()
+	var punkty := func(k: float) -> PackedVector2Array:
+		return [gdzie + kierunek * r * k, gdzie - kierunek * r * 0.7 * k + bok * r * 0.85 * k,
+				gdzie - kierunek * r * 0.7 * k - bok * r * 0.85 * k]
+	draw_colored_polygon(punkty.call(1.45), TLO)
+	draw_colored_polygon(punkty.call(1.0), kolor)
