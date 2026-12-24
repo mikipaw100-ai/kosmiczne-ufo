@@ -29,6 +29,18 @@
 [ext_resource type="PackedScene" path="res://sceny/asteroida.tscn" id="27"]
 [ext_resource type="AudioStream" path="res://dzwieki/rozpad.wav" id="28"]
 [ext_resource type="AudioStream" path="res://dzwieki/uwaga.wav" id="29"]
+[ext_resource type="PackedScene" path="res://sceny/baza.tscn" id="30"]
+[ext_resource type="Script" path="res://skrypty/krysztaly.gd" id="31"]
+[ext_resource type="PackedScene" path="res://modele/krysztal.glb" id="32"]
+[ext_resource type="Shader" path="res://shadery/krysztal.gdshader" id="33"]
+[ext_resource type="Shader" path="res://shadery/poswiata_punkt.gdshader" id="34"]
+[ext_resource type="AudioStream" path="res://dzwieki/krysztal.wav" id="35"]
+[ext_resource type="Script" path="res://skrypty/postep.gd" id="36"]
+[ext_resource type="PackedScene" path="res://sceny/sklep.tscn" id="37"]
+[ext_resource type="Texture2D" path="res://ikony/krysztal.png" id="38"]
+[ext_resource type="PackedScene" path="res://sceny/wrog_osa.tscn" id="39"]
+[ext_resource type="PackedScene" path="res://sceny/wrog_plaszczka.tscn" id="40"]
+[ext_resource type="PackedScene" path="res://sceny/wrog_zuk.tscn" id="41"]
 
 [sub_resource type="ShaderMaterial" id="m_niebo"]
 shader = ExtResource("7")
@@ -72,6 +84,12 @@ shader_parameter/rdzen = Color(0.8, 1, 0.5, 1)
 
 [sub_resource type="ShaderMaterial" id="m_iskry"]
 shader = ExtResource("14")
+
+[sub_resource type="ShaderMaterial" id="m_krysztal"]
+shader = ExtResource("33")
+
+[sub_resource type="ShaderMaterial" id="m_blask_krysztalu"]
+shader = ExtResource("34")
 
 [sub_resource type="ShaderMaterial" id="m_obrazenia"]
 shader = ExtResource("25")
@@ -124,7 +142,7 @@ physics_interpolation_mode = 2
 script = ExtResource("3")
 model = ExtResource("4")
 poswiata = SubResource("m_poswiata")
-cele = [NodePath("../Wrogowie"), NodePath("../Asteroidy")]
+cele = [NodePath("../Wrogowie"), NodePath("../Asteroidy"), NodePath("../Baza")]
 
 [node name="Zadla" type="Node3D" parent="." node_paths=PackedStringArray("cele")]
 physics_interpolation_mode = 2
@@ -136,7 +154,7 @@ predkosc = 62.0
 czas_zycia = 2.6
 skala = 3.4
 limit = 160
-cele = [NodePath("../Statek"), NodePath("../Asteroidy")]
+cele = [NodePath("../Statek"), NodePath("../Asteroidy"), NodePath("../Baza")]
 moc = 5.0
 obrot = 9.0
 
@@ -150,7 +168,7 @@ predkosc = 44.0
 czas_zycia = 3.6
 skala = 6.0
 limit = 48
-cele = [NodePath("../Statek"), NodePath("../Asteroidy")]
+cele = [NodePath("../Statek"), NodePath("../Asteroidy"), NodePath("../Baza")]
 moc = 15.0
 obrot = 4.0
 
@@ -160,7 +178,7 @@ material_override = SubResource("m_iskry")
 cast_shadow = 0
 script = ExtResource("13")
 
-[node name="Wrogowie" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "zadla", "plazmy", "iskry", "asteroidy")]
+[node name="Wrogowie" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "zadla", "plazmy", "iskry", "asteroidy", "krysztaly", "baza")]
 physics_interpolation_mode = 2
 script = ExtResource("12")
 statek = NodePath("../Statek")
@@ -169,19 +187,26 @@ zadla = NodePath("../Zadla")
 plazmy = NodePath("../Plazmy")
 iskry = NodePath("../Iskry")
 asteroidy = NodePath("../Asteroidy")
+krysztaly = NodePath("../Krysztaly")
+baza = NodePath("../Baza")
 scena_skutera = ExtResource("15")
 scena_slizgacza = ExtResource("16")
+scena_osy = ExtResource("39")
+scena_plaszczki = ExtResource("40")
+scena_zuka = ExtResource("41")
 scena_wybuchu = ExtResource("17")
 dzwiek_zadla = ExtResource("20")
 dzwiek_plazmy = ExtResource("21")
 
-[node name="Asteroidy" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "wrogowie", "iskry")]
+[node name="Asteroidy" type="Node3D" parent="." node_paths=PackedStringArray("statek", "kamera", "wrogowie", "iskry", "baza", "krysztaly")]
 physics_interpolation_mode = 2
 script = ExtResource("26")
 statek = NodePath("../Statek")
 kamera = NodePath("../Kamera")
 wrogowie = NodePath("../Wrogowie")
 iskry = NodePath("../Iskry")
+baza = NodePath("../Baza")
+krysztaly = NodePath("../Krysztaly")
 scena = ExtResource("27")
 dzwiek_rozpadu = ExtResource("28")
 
@@ -208,7 +233,35 @@ pociski = NodePath("../Pociski")
 kamera = NodePath("../Kamera")
 wrogowie = NodePath("../Wrogowie")
 
-[node name="Kamera" type="Camera3D" parent="." node_paths=PackedStringArray("statek")]
+[node name="Postep" type="Node" parent="." node_paths=PackedStringArray("statek", "pociski", "wrogowie")]
+script = ExtResource("36")
+statek = NodePath("../Statek")
+pociski = NodePath("../Pociski")
+wrogowie = NodePath("../Wrogowie")
+
+[node name="Krysztaly" type="Node3D" parent="." node_paths=PackedStringArray("statek", "wrogowie", "postep", "iskry")]
+physics_interpolation_mode = 2
+script = ExtResource("31")
+statek = NodePath("../Statek")
+wrogowie = NodePath("../Wrogowie")
+postep = NodePath("../Postep")
+iskry = NodePath("../Iskry")
+model = ExtResource("32")
+material = SubResource("m_krysztal")
+material_blasku = SubResource("m_blask_krysztalu")
+
+[node name="Dzwiek" type="AudioStreamPlayer" parent="Krysztaly"]
+stream = ExtResource("35")
+volume_db = -11.0
+max_polyphony = 8
+
+[node name="Baza" parent="." node_paths=PackedStringArray("statek", "kamera", "iskry", "sklep") instance=ExtResource("30")]
+statek = NodePath("../Statek")
+kamera = NodePath("../Kamera")
+iskry = NodePath("../Iskry")
+sklep = NodePath("../HUD/Sklep")
+
+[node name="Kamera" type="Camera3D" parent="." node_paths=PackedStringArray("statek", "baza")]
 physics_interpolation_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 9.4)
 current = true
@@ -217,6 +270,7 @@ near = 0.1
 far = 5000.0
 script = ExtResource("2")
 statek = NodePath("../Statek")
+baza = NodePath("../Baza")
 
 [node name="Planety" parent="." node_paths=PackedStringArray("kamera", "slonce") instance=ExtResource("11")]
 kamera = NodePath("../Kamera")
@@ -228,11 +282,13 @@ statek = NodePath("../Statek")
 otoczenie = NodePath("../Otoczenie")
 slonce = NodePath("../Slonce")
 
-[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("statek", "ustawienia")]
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("statek", "ustawienia", "postep", "sklep")]
 process_mode = 3
 script = ExtResource("8")
 statek = NodePath("../Statek")
 ustawienia = NodePath("../Ustawienia")
+postep = NodePath("../Postep")
+sklep = NodePath("Sklep")
 
 [node name="Obrazenia" type="ColorRect" parent="HUD"]
 material = SubResource("m_obrazenia")
@@ -241,7 +297,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "obrazenia")]
+[node name="Walka" type="Control" parent="HUD" node_paths=PackedStringArray("statek", "kamera", "wrogowie", "asteroidy", "obrazenia", "baza", "postep")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -253,6 +309,8 @@ kamera = NodePath("../../Kamera")
 wrogowie = NodePath("../../Wrogowie")
 asteroidy = NodePath("../../Asteroidy")
 obrazenia = NodePath("../Obrazenia")
+baza = NodePath("../../Baza")
+postep = NodePath("../../Postep")
 
 [node name="Wynik" type="Label" parent="HUD/Walka"]
 layout_mode = 1
@@ -298,6 +356,51 @@ theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 56
+horizontal_alignment = 1
+
+[node name="Krysztaly" type="Label" parent="HUD/Walka"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -236.0
+offset_top = 104.0
+offset_right = -84.0
+offset_bottom = 146.0
+pivot_offset = Vector2(152, 21)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Ikona" type="TextureRect" parent="HUD/Walka/Krysztaly"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 4.0
+offset_top = -22.0
+offset_right = 48.0
+offset_bottom = 22.0
+texture = ExtResource("38")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="Label" parent="HUD/Walka"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -128.0
+offset_bottom = -88.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="Celownik" type="Control" parent="HUD"]
@@ -349,6 +452,9 @@ theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
+
+[node name="Sklep" parent="HUD" node_paths=PackedStringArray("postep") instance=ExtResource("37")]
+postep = NodePath("../../Postep")
 
 [node name="Pauza" type="CenterContainer" parent="HUD"]
 visible = false
@@ -409,6 +515,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Pokaż licznik FPS"
+
+[node name="NowaGra" type="Button" parent="HUD/Pauza/Panel/Lista"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Zacznij od nowa"
 
 [node name="Wyjdz" type="Button" parent="HUD/Pauza/Panel/Lista"]
 unique_name_in_owner = true

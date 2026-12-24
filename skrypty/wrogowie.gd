@@ -17,8 +17,13 @@ const ZASIEG_POMOCY := 150.0
 @export var plazmy: Pociski
 @export var iskry: Iskry
 @export var asteroidy: Asteroidy
+@export var krysztaly: Krysztaly
+@export var baza: Baza
 @export var scena_skutera: PackedScene
 @export var scena_slizgacza: PackedScene
+@export var scena_osy: PackedScene
+@export var scena_plaszczki: PackedScene
+@export var scena_zuka: PackedScene
 @export var scena_wybuchu: PackedScene
 @export var dzwiek_zadla: AudioStream
 @export var dzwiek_plazmy: AudioStream
@@ -27,10 +32,15 @@ const ZASIEG_POMOCY := 150.0
 @export var czynne := true
 ## Przerwa przed kolejną falą, s.
 @export var przerwa := 3.5
-@export var najwiecej_skuterow := 6
-@export var najwiecej_slizgaczy := 3
+@export var najwiecej_skuterow := 4
+@export var najwiecej_slizgaczy := 2
+@export var najwiecej_os := 3
+@export var najwiecej_plaszczek := 2
+@export var najwiecej_zukow := 2
 
 var fala := 0
+## Numer ostatniej odpartej fali.
+var odparte := 0
 var zestrzeleni := 0
 var lista: Array[Wrog] = []
 
@@ -49,7 +59,7 @@ func _ready() -> void:
 
 ## Pokazuje wszystko raz daleko poza ekranem, żeby pierwszy wybuch nie zaciął gry.
 func _rozgrzej() -> void:
-	for scena: PackedScene in [scena_skutera, scena_slizgacza]:
+	for scena: PackedScene in [scena_skutera, scena_slizgacza, scena_osy, scena_plaszczki, scena_zuka]:
 		var wrog: Wrog = scena.instantiate()
 		wrog.wrogowie = self
 		add_child(wrog)
@@ -61,6 +71,9 @@ func _rozgrzej() -> void:
 
 func _process(dt: float) -> void:
 	if not czynne or kamera.w_wejsciu():
+		return
+	if statek.autopilot:
+		_do_fali = maxf(_do_fali, 2.0)  # gracz jest w bazie, więc nikt nowy nie przylatuje
 		return
 	if not _w_kolejce.is_empty():
 		_do_wejscia -= dt
@@ -76,13 +89,26 @@ func _process(dt: float) -> void:
 func _zacznij_fale() -> void:
 	fala += 1
 	_do_fali = przerwa
-	for i in mini(1 + fala, najwiecej_skuterow):
-		_w_kolejce.append(scena_skutera)
-	for i in mini(1 + (fala - 1) / 2, najwiecej_slizgaczy):
-		_w_kolejce.append(scena_slizgacza)
+	_w_kolejce = sklad_fali(fala)
 	_do_wejscia = 0.8
 	_dzwiek_fali.play()
 	nowa_fala.emit(fala)
+
+
+## Kto przylatuje w danej fali. Nowe statki dochodzą po kolei:
+## osa od drugiej fali, płaszczka od trzeciej, a żuk od czwartej, co drugą falę.
+func sklad_fali(numer: int) -> Array[PackedScene]:
+	var osy := mini(numer / 2, najwiecej_os)
+	var plaszczki := mini((numer - 1) / 2, najwiecej_plaszczek)
+	var zuki := mini(1 + numer / 10, najwiecej_zukow) if numer >= 4 and numer % 2 == 0 else 0
+	var slizgacze := mini(1 + (numer - 1) / 4, najwiecej_slizgaczy)
+	var skutery := clampi(1 + numer - osy - plaszczki - zuki, 2, maxi(najwiecej_skuterow - zuki, 2))
+	var sklad: Array[PackedScene] = []
+	for para: Array in [[scena_skutera, skutery], [scena_osy, osy], [scena_slizgacza, slizgacze],
+			[scena_plaszczki, plaszczki], [scena_zuka, zuki]]:
+		for i: int in para[1]:
+			sklad.append(para[0])
+	return sklad
 
 
 func _wpusc(scena: PackedScene) -> void:
@@ -116,7 +142,7 @@ func kierunek_przed_graczem() -> Vector3:
 #region Strzelanie kosmitów
 ## Naraz strzela tylko kilku, żeby zawsze dało się uciec.
 func wolno_strzelac(wrog: Wrog) -> bool:
-	if not statek.zyje or statek.nietykalny > 0.0:
+	if not statek.zyje or statek.autopilot or statek.nietykalny > 0.0:
 		return false
 	var roznica := wrog.global_position - pozycja_gracza()
 	if roznica.length() > 95.0 or roznica.length() < 13.0:
@@ -189,8 +215,10 @@ func zestrzel(wrog: Wrog) -> void:
 	lista.erase(wrog)
 	wybuch(wrog.global_position, wrog.rozmiar_wybuchu, wrog.velocity * 0.5,
 			Color(0.52, 1.0, 0.10), Color(0.17, 0.06, 0.33))
+	krysztaly.rozsyp(wrog.global_position, wrog.velocity * 0.75, wrog.krysztaly)
 	wrog.queue_free()
 	if lista.is_empty() and _w_kolejce.is_empty() and statek.zyje:
+		odparte = fala
 		fala_odparta.emit(fala)
 
 

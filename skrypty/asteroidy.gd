@@ -16,6 +16,8 @@ const ZA_DALEKO := 380.0
 @export var kamera: Camera3D
 @export var wrogowie: Wrogowie
 @export var iskry: Iskry
+@export var baza: Baza
+@export var krysztaly: Krysztaly
 @export var scena: PackedScene
 @export var dzwiek_rozpadu: AudioStream
 
@@ -29,6 +31,8 @@ const ZA_DALEKO := 380.0
 @export_range(0.0, 1.0) var szansa_w_kosmite := 0.5
 
 @export_group("Uderzenia")
+## Ile kryształów wypada ze skały rozstrzelanej przez gracza.
+@export var krysztaly_ze_skaly := 5
 ## Ile osłony zabiera meteoryt, duża skała i mały odłamek.
 @export var moc_meteorytu := 28.0
 @export var moc_skaly := 38.0
@@ -46,7 +50,7 @@ var _gracz_przed := Vector3.ZERO
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.1)
 	var gracz := wrogowie.pozycja_gracza()
-	if czynne and wrogowie.fala > 0 and statek.zyje and not kamera.w_wejsciu():
+	if czynne and wrogowie.fala > 0 and statek.zyje and not statek.autopilot and not kamera.w_wejsciu():
 		_do_nastepnej -= dt
 		if _do_nastepnej <= 0.0:
 			_do_nastepnej = randf_range(przerwa.x, przerwa.y)
@@ -102,12 +106,16 @@ func _lec(skala: Asteroida, gracz: Vector3, dt: float) -> void:
 		lista.erase(skala)
 		skala.queue_free()
 		return
+	if baza.przy_kadlubie(skala.global_position, skala.promien):
+		skala.promien = minf(skala.promien, 2.9)  # o bazę kruszy się w pył, bez kawałków
+		rozbij(skala, -skala.velocity)
+		return
 	_ocen_grozbe(skala, wzgledem)
 	if skala.karencja > 0.0:
 		return
 
 	# Droga skały widziana ze statku, żeby przy małej liczbie klatek nic nie przeleciało na wylot.
-	if statek.zyje:
+	if statek.zyje and not statek.autopilot:
 		var najblizej := Geometry3D.get_closest_point_to_segment(Vector3.ZERO, przed - _gracz_przed, wzgledem)
 		if najblizej.length() < skala.promien * 0.85 + statek.promien:
 			_uderz_gracza(skala, wzgledem)
@@ -166,6 +174,8 @@ func sprawdz_trafienie(od: Vector3, do: Vector3, moc: float) -> bool:
 		skala.velocity += (do - od).normalized() * 0.5 / maxf(skala.promien, 1.0)
 		skala.zycie -= minf(moc, 3.0)
 		if skala.zycie <= 0.0:
+			if skala.promien > 1.5:
+				krysztaly.rozsyp(gdzie, skala.velocity * 0.4, krysztaly_ze_skaly)
 			rozbij(skala, od - do)
 		return true
 	return false

@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skrypty/sklep.gd" id="1"]
+[ext_resource type="Script" path="res://skrypty/karta.gd" id="2"]
+[ext_resource type="Texture2D" path="res://ikony/krysztal.png" id="3"]
+[ext_resource type="AudioStream" path="res://dzwieki/brak.wav" id="4"]
+[ext_resource type="AudioStream" path="res://dzwieki/trafienie.wav" id="5"]
+[ext_resource type="Texture2D" path="res://ikony/miniguny.png" id="10"]
+[ext_resource type="Texture2D" path="res://ikony/oslona.png" id="11"]
+[ext_resource type="Texture2D" path="res://ikony/dopalacz.png" id="12"]
+[ext_resource type="Texture2D" path="res://ikony/bateria.png" id="13"]
+
+[node name="Sklep" type="Control"]
+process_mode = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Tytul" type="Label" parent="."]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 34.0
+offset_right = 640.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(0.55, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "Ulepszenia statku"
+
+[node name="Stan" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 34.0
+offset_right = -104.0
+offset_bottom = 90.0
+theme_override_colors/font_color = Color(1, 0.55, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Ikona" type="TextureRect" parent="Stan"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 6.0
+offset_top = -30.0
+offset_right = 66.0
+offset_bottom = 30.0
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Karty" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -372.0
+offset_bottom = -120.0
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="Miniguny" type="Button" parent="Karty"]
+custom_minimum_size = Vector2(336, 252)
+layout_mode = 2
+script = ExtResource("2")
+ulepszenie = "miniguny"
+tytul = "Miniguny"
+opis = "Siła strzału"
+jednostka = "%"
+obrazek = ExtResource("10")
+krysztal = ExtResource("3")
+
+[node name="Oslona" type="Button" parent="Karty"]
+custom_minimum_size = Vector2(336, 252)
+layout_mode = 2
+script = ExtResource("2")
+ulepszenie = "oslona"
+tytul = "Osłona"
+opis = "Wytrzymałość"
+jednostka = ""
+obrazek = ExtResource("11")
+krysztal = ExtResource("3")
+
+[node name="Dopalacz" type="Button" parent="Karty"]
+custom_minimum_size = Vector2(336, 252)
+layout_mode = 2
+script = ExtResource("2")
+ulepszenie = "dopalacz"
+tytul = "Dopalacz"
+opis = "Prędkość"
+jednostka = " m/s"
+obrazek = ExtResource("12")
+krysztal = ExtResource("3")
+
+[node name="Bateria" type="Button" parent="Karty"]
+custom_minimum_size = Vector2(336, 252)
+layout_mode = 2
+script = ExtResource("2")
+ulepszenie = "bateria"
+tytul = "Bateria"
+opis = "Ładowanie osłony"
+jednostka = " na s"
+obrazek = ExtResource("13")
+krysztal = ExtResource("3")
+
+[node name="Odlec" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -104.0
+offset_right = 120.0
+offset_bottom = -54.0
+theme_override_font_sizes/font_size = 25
+text = "Odleć"
+
+[node name="Podpowiedz" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -12.0
+theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.12, 0.9)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+
+[node name="DzwiekBrak" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4")
+volume_db = -10.0
+
+[node name="DzwiekWybor" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5")
+volume_db = -22.0
+pitch_scale = 1.6

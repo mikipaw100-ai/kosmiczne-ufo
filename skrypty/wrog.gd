@@ -1,6 +1,6 @@
 class_name Wrog
 extends Node3D
-## Kosmita na skuterze albo ślizgaczu: krąży przed graczem, robi naloty i strzela seriami.
+## Kosmita w swoim pojeździe (skuter, ślizgacz, osa, płaszczka, żuk): krąży przed graczem, robi naloty i strzela seriami.
 ##
 ## Lata względem gracza, więc nie zostaje w tyle, gdy statek przyspiesza.
 ## Celuje z lekkim błędem, żeby dało się uciec w bok.
@@ -18,6 +18,8 @@ extends Node3D
 @export_group("Walka")
 ## Ile pocisków gracza wytrzymuje.
 @export var zycie := 12.0
+## Ile kryształów z niego wypada.
+@export var krysztaly := 3
 ## Promień trafienia, m. Trochę większy od modelu, żeby trafiało się przyjemnie.
 @export var promien := 3.2
 ## Wyloty działek względem modelu (przed powiększeniem).
@@ -25,6 +27,9 @@ extends Node3D
 ## Wylot plazmy. Zostaw pusty, jeśli pojazd jej nie ma.
 @export var wyloty_plazmy: Array[Vector3] = []
 @export var seria := 3
+## Jak często zamiast z działek strzela plazmą i ile kul wypuszcza naraz.
+@export_range(0.0, 1.0) var szansa_plazmy := 0.6
+@export var seria_plazmy := 2
 @export var odstep := 0.13
 ## Najkrótsza i najdłuższa przerwa między seriami, s.
 @export var przerwa := Vector2(2.0, 3.4)
@@ -53,6 +58,7 @@ var _kierunek := Vector3.FORWARD  # miejsce wokół gracza, w którym chce być
 var _odleglosc := 50.0
 var _do_zmiany := 0.0
 var _nalot := false
+var _czeka := false  # gracz jest w bazie
 var _cel_nalotu := Vector3.ZERO
 var _czas := randf() * 100.0
 var _przechyl := 0.0
@@ -131,7 +137,9 @@ func _lec(dt: float) -> void:
 	var gracz := wrogowie.pozycja_gracza()
 	var ruch_gracza := wrogowie.statek.velocity
 	_do_zmiany -= dt
-	if _do_zmiany <= 0.0:
+	var w_bazie := wrogowie.statek.autopilot
+	if _do_zmiany <= 0.0 or w_bazie != _czeka:
+		_czeka = w_bazie
 		_wybierz_manewr(gracz)
 
 	var cel := gracz + _kierunek * _odleglosc
@@ -154,6 +162,7 @@ func _lec(dt: float) -> void:
 	var docelowa := ruch_gracza * 0.92 + (droga * 1.5).limit_length(granica) + _omijaj(gracz)
 	velocity = velocity.lerp(docelowa, 1.0 - exp(-zwrotnosc * dt))
 	global_position += velocity * dt
+	global_position = wrogowie.baza.wypchnij(global_position, promien + 2.0)
 	# Nigdy nie przenika przez statek gracza, tylko ślizga się po jego osłonie.
 	var od_gracza := global_position - gracz
 	var najblizej := promien + wrogowie.statek.promien
@@ -164,6 +173,13 @@ func _lec(dt: float) -> void:
 
 
 func _wybierz_manewr(gracz: Vector3) -> void:
+	if wrogowie.statek.autopilot:
+		# Gracz siedzi w bazie: krąży dookoła niej i czeka, aż wyleci.
+		_nalot = false
+		_do_zmiany = randf_range(1.5, 3.0)
+		_kierunek = Vector3(randf_range(-1.0, 1.0), randf_range(-0.15, 0.5), randf_range(-1.0, 1.0)).normalized()
+		_odleglosc = randf_range(85.0, 115.0)
+		return
 	var od_gracza := global_position - gracz
 	if not _nalot and randf() < szansa_nalotu and wrogowie.statek.zyje and od_gracza.length() < 110.0:
 		# Nalot: prosto na gracza, ale bokiem albo górą, i dalej za jego plecy.
@@ -233,7 +249,7 @@ func _walcz(dt: float) -> void:
 		if _do_strzalu <= 0.0 and wrogowie.wolno_strzelac(self):
 			_zacznij_atak()
 		return
-	if not wrogowie.statek.zyje:
+	if not wrogowie.statek.zyje or wrogowie.statek.autopilot:
 		_skoncz_atak()
 		return
 
@@ -253,8 +269,8 @@ func _walcz(dt: float) -> void:
 
 func _zacznij_atak() -> void:
 	strzela = true
-	_plazma = not wyloty_plazmy.is_empty() and randf() < 0.6
-	_zostalo = 2 if _plazma else seria
+	_plazma = not wyloty_plazmy.is_empty() and randf() < szansa_plazmy
+	_zostalo = seria_plazmy if _plazma else seria
 	_laduje = _czas_ladowania()
 	_ladunek.show()
 	if _plazma:

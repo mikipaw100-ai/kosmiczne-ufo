@@ -6,11 +6,14 @@ extends Control
 @export var wrogowie: Wrogowie
 @export var asteroidy: Asteroidy
 @export var obrazenia: ColorRect
+@export var baza: Baza
+@export var postep: Postep
 
 const TURKUS := Color(0.55, 1.0, 0.92)
 const LIMONKA := Color(0.62, 1.0, 0.25)
 const ALARM := Color(1.0, 0.33, 0.26)
 const OGIEN := Color(1.0, 0.62, 0.16)
+const ROZ := Color(1.0, 0.55, 0.80)
 const TLO := Color(0.05, 0.05, 0.12, 0.75)
 const CZAS_LUKU := 1.1
 
@@ -20,14 +23,28 @@ var _bol := 0.0
 var _luki: Array[Dictionary] = []  # kierunki, z których gracz oberwał
 var _napis_czas := 0.0
 var _czas := 0.0
+var _zebrano := 0.0  # podskok licznika kryształów
+var _stac := false
+var _info_czas := 0.0
 
 @onready var _wynik: Label = $Wynik
 @onready var _napis_oslony: Label = $Oslona
 @onready var _napis: Label = $Napis
+@onready var _krysztaly: Label = $Krysztaly
+@onready var _info: Label = $Info
 
 
 func _ready() -> void:
 	_napis.modulate.a = 0.0
+	_info.text = "Masz kryształy na ulepszenie: wleć do bazy!"
+	_krysztaly.text = str(postep.krysztaly)
+	postep.zmiana.connect(func() -> void:
+		_krysztaly.text = str(postep.krysztaly)
+		_zebrano = 1.0
+		# Podpowiedź pojawia się tylko w chwili, gdy uzbiera się na coś nowego.
+		if postep.na_cos_stac() and not _stac:
+			_info_czas = 7.0
+		_stac = postep.na_cos_stac())
 	wrogowie.nowa_fala.connect(func(numer: int) -> void: _pokaz("Fala %d" % numer, LIMONKA))
 	wrogowie.fala_odparta.connect(func(_numer: int) -> void: _pokaz("Fala odparta!", TURKUS))
 	wrogowie.trafiony.connect(func(zestrzelony: bool) -> void:
@@ -57,12 +74,19 @@ func _process(dt: float) -> void:
 	_zestrzelenie = maxf(_zestrzelenie - dt / 0.45, 0.0)
 	_bol = maxf(_bol - dt / 0.6, 0.0)
 	_napis_czas = maxf(_napis_czas - dt, 0.0)
+	_zebrano = maxf(_zebrano - dt / 0.25, 0.0)
 	for luk in _luki:
 		luk.czas -= dt
 	_luki = _luki.filter(func(luk: Dictionary) -> bool: return luk.czas > 0.0)
 
 	var gra: bool = not kamera.w_wejsciu()
-	visible = gra
+	# W hangarze widać tylko sklep.
+	modulate.a = move_toward(modulate.a, 0.0 if baza.stan == Baza.Stan.SKLEP or baza.stan == Baza.Stan.WLATUJE else 1.0, dt / 0.3)
+	visible = gra and modulate.a > 0.0
+	_krysztaly.scale = Vector2.ONE * (1.0 + 0.35 * _zebrano)
+	_krysztaly.modulate = ROZ.lerp(Color.WHITE, _zebrano)
+	_info_czas = 0.0 if statek.autopilot else maxf(_info_czas - dt, 0.0)
+	_info.modulate.a = clampf(_info_czas, 0.0, 1.0)
 	_napis.modulate.a = smoothstep(0.0, 0.5, _napis_czas) * smoothstep(2.2, 2.05, _napis_czas)
 	_wynik.text = "Fala %d     Zestrzeleni: %d" % [wrogowie.fala, wrogowie.zestrzeleni]
 	_wynik.visible = wrogowie.fala > 0
@@ -81,6 +105,8 @@ func _draw() -> void:
 	for skala in asteroidy.lista:
 		if skala.grozba > 0.0:
 			_rysuj_ostrzezenie(skala)
+	if baza.stan == Baza.Stan.LATA and statek.zyje:
+		_rysuj_baze()
 	var s := size / 2.0
 	if statek.zyje and _trafienie > 0.0:
 		var kolor := (ALARM if _zestrzelenie > 0.0 else Color.WHITE)
@@ -96,14 +122,15 @@ func _draw() -> void:
 
 
 func _rysuj_oslone() -> void:
-	const ILE := 10
+	# Jedna kratka to 10 punktów, więc po ulepszeniu pasek jest dłuższy.
+	var kratek := roundi(statek.oslona_pelna / 10.0)
 	const SZER := 24.0
 	var ile := statek.oslona / statek.oslona_pelna
 	var kolor := TURKUS if ile > 0.35 else ALARM
-	for i in ILE:
+	for i in kratek:
 		var pole := Rect2(36.0 + i * (SZER + 3.0), size.y - 58.0, SZER, 16.0)
 		draw_rect(pole.grow(2.0), TLO)
-		var pelne := clampf(ile * ILE - i, 0.0, 1.0)
+		var pelne := clampf(ile * kratek - i, 0.0, 1.0)
 		if pelne > 0.0:
 			draw_rect(Rect2(pole.position, Vector2(SZER * pelne, 16.0)), kolor)
 
@@ -151,6 +178,23 @@ func _rysuj_ostrzezenie(skala: Asteroida) -> void:
 		_trojkat(ekran - Vector2(0.0, r + 16.0), Vector2.DOWN, 9.0, kolor)
 		return
 	_strzalka(ekran, 18.0, kolor)
+
+
+## Wjazd do bazy: dwie strzałki w górę i odległość, a poza ekranem strzałka na brzegu.
+func _rysuj_baze() -> void:
+	var p := _na_ekranie(baza.to_global(Baza.BRAMA + Vector3(0.0, 13.5, 0.0)))
+	var ekran := Vector2(p.x, p.y)
+	var daleko := statek.global_position.distance_to(baza.to_global(Baza.BRAMA))
+	if p.z <= 0.0 or not Rect2(Vector2.ZERO, size).grow(-24.0).has_point(ekran):
+		_strzalka(ekran, 13.0, TURKUS)
+		return
+	if daleko < 40.0:
+		return
+	ekran.y -= 26.0 + 5.0 * sin(_czas * 4.0)
+	var napis := "Baza  %d m" % roundi(daleko)
+	draw_string_outline(get_theme_default_font(), ekran + Vector2(-100.0, -14.0), napis, HORIZONTAL_ALIGNMENT_CENTER, 200.0, 19, 8, TLO)
+	draw_string(get_theme_default_font(), ekran + Vector2(-100.0, -14.0), napis, HORIZONTAL_ALIGNMENT_CENTER, 200.0, 19, TURKUS)
+	_trojkat(ekran, Vector2.DOWN, 9.0, TURKUS)
 
 
 ## Strzałka na elipsie wokół środka pokazuje, w którą stronę się obrócić.

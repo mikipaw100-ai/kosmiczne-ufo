@@ -42,6 +42,7 @@ zwrotnosc = 1.7
 dystans = Vector2(30, 48)
 szansa_nalotu = 0.2
 zycie = 45.0
+krysztaly = 6
 promien = 4.6
 seria = 4
 odstep = 0.17

@@ -83,6 +83,10 @@ var oslona := 100.0
 var zyje := true
 ## Ile sekund jeszcze nic nie może trafić statku.
 var nietykalny := 0.0
+## Baza prowadzi statek sama. Stery, broń i trafienia są wtedy wyłączone.
+var autopilot := false
+## 0..1, jak mocno mają pracować silniki na autopilocie.
+var autopilot_ciag := 0.0
 ## Kosmita, w którego polecą pociski, albo null.
 var na_celu: Wrog
 
@@ -153,7 +157,7 @@ func baza_celu() -> Basis:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not autopilot:
 		_pad = false
 		_obroc_cel(-event.screen_relative * deg_to_rad(czulosc_myszy))
 
@@ -166,6 +170,16 @@ func _obroc_cel(o: Vector2) -> void:
 
 #region Lot (fizyka)
 func _physics_process(dt: float) -> void:
+	if autopilot:
+		_ster = Vector3.ZERO
+		dopalacz = autopilot_ciag >= 1.0
+		ciag = lerpf(ciag, autopilot_ciag, 1.0 - exp(-9.0 * dt))
+	else:
+		_steruj(dt)
+	_obroc_kadlub(dt)
+
+
+func _steruj(dt: float) -> void:
 	_ster = Vector3(
 			Input.get_axis("lewo", "prawo"),
 			Input.get_axis("dol", "gora"),
@@ -180,10 +194,7 @@ func _physics_process(dt: float) -> void:
 		kierunek = -baza.z  # sam dopalacz = pełny ogień do przodu
 	if zyje and Input.is_action_just_pressed("dopalacz"):
 		velocity += kierunek.normalized() * sila_zrywu
-		zryw_dopalacza.emit()
-		_dzwiek_dopalacz.pitch_scale = randf_range(0.95, 1.05)
-		_dzwiek_dopalacz.play()
-		_wibruj(0.6, 0.9, 0.28)
+		zryw()
 
 	var docelowa := kierunek * (predkosc_dopalacza if dopalacz else predkosc)
 	var reakcja := przyspieszenie
@@ -193,8 +204,19 @@ func _physics_process(dt: float) -> void:
 		reakcja = kontra
 	velocity = velocity.lerp(docelowa, 1.0 - exp(-reakcja * dt))
 	move_and_slide()
+	ciag = lerpf(ciag, kierunek.length() * (1.0 if dopalacz else 0.55), 1.0 - exp(-9.0 * dt))
 
-	# Kadłub goni celownik jak na sprężynie.
+
+## Dźwięk, wstrząs i wibracja w chwili włączenia dopalacza.
+func zryw() -> void:
+	zryw_dopalacza.emit()
+	_dzwiek_dopalacz.pitch_scale = randf_range(0.95, 1.05)
+	_dzwiek_dopalacz.play()
+	_wibruj(0.6, 0.9, 0.28)
+
+
+## Kadłub goni celownik jak na sprężynie.
+func _obroc_kadlub(dt: float) -> void:
 	_obrot_v += (sprezyna_obrotu * sprezyna_obrotu * (cel_obrot - _obrot)
 			- 2.0 * tlumienie_obrotu * sprezyna_obrotu * _obrot_v) * dt
 	_pochylenie_v += (sprezyna_obrotu * sprezyna_obrotu * (cel_pochylenie - _pochylenie)
@@ -202,8 +224,6 @@ func _physics_process(dt: float) -> void:
 	_obrot += _obrot_v * dt
 	_pochylenie += _pochylenie_v * dt
 	basis = Basis(Vector3.UP, _obrot) * Basis(Vector3.RIGHT, _pochylenie)
-
-	ciag = lerpf(ciag, kierunek.length() * (1.0 if dopalacz else 0.55), 1.0 - exp(-9.0 * dt))
 #endregion
 
 
@@ -218,6 +238,9 @@ func _process(dt: float) -> void:
 
 
 func _celuj_padem(dt: float) -> void:
+	if autopilot:
+		_galka = Vector2.ZERO
+		return
 	var surowa := Input.get_vector("celuj_lewo", "celuj_prawo", "celuj_dol", "celuj_gora")
 	# Krzywa: precyzja przy lekkim wychyleniu, pełna prędkość na końcu gałki.
 	var chce := surowa.normalized() * pow(surowa.length(), 1.9)
@@ -250,9 +273,9 @@ func _przechylaj(dt: float) -> void:
 
 
 func _obsluz_bron(dt: float) -> void:
-	strzela = zyje and Input.is_action_pressed("strzal")
+	strzela = zyje and not autopilot and Input.is_action_pressed("strzal")
 	na_celu = null
-	if wrogowie and zyje:
+	if wrogowie and zyje and not autopilot:
 		na_celu = wrogowie.na_celowniku(kamera.global_position, -baza_celu().z, pociski.predkosc,
 				deg_to_rad(pomoc_pada if _pad else pomoc_myszy))
 	rozkrecenie = move_toward(rozkrecenie, 1.0 if strzela else 0.0, dt * (9.0 if strzela else 1.3))
@@ -345,7 +368,7 @@ func _wibruj(slaby: float, mocny: float, czas: float) -> void:
 #region Osłona
 ## Wołane przez pociski kosmitów. Odcinek od-do to droga pocisku w tej klatce.
 func sprawdz_trafienie(od: Vector3, do: Vector3, moc: float) -> bool:
-	if not zyje:
+	if not zyje or autopilot:
 		return false
 	var srodek := get_global_transform_interpolated().origin
 	var punkt := Geometry3D.get_closest_point_to_segment(srodek, od, do)
@@ -370,6 +393,12 @@ func oberwij(skad: Vector3, moc: float) -> void:
 	trafiony.emit(skad.normalized(), moc)
 	if oslona <= 0.0:
 		_rozbij()
+
+
+## Pokazuje na chwilę całą bańkę osłony, na przykład po montażu ulepszenia.
+func pokaz_oslone() -> void:
+	_banka.material_override.set_shader_parameter("cala", 1.0)
+	_od_trafienia = 0.0
 
 
 func _rozbij() -> void:
